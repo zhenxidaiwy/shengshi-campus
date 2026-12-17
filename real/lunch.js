@@ -230,7 +230,7 @@ function makeLunch(g){
   '<button id="interact30" data-do="interact" hidden>起身</button>'+
   '<div class="lruns"><button data-do="pace" id="lpace" aria-pressed="false">缓跑回力</button><button data-do="guide" id="lguide" aria-pressed="true">方向提示</button><button id="ljump" data-do="jump">跳跃</button><button id="lboost" data-do="dash">冲刺</button></div>'+
   '<div id="lorders" hidden>'+C.menu.map((dish,i)=>'<button data-food="'+i+'"><small></small><strong>'+dish+'</strong><span></span></button>').join('')+'</div>'+
-  '<div id="linline" hidden></div><button id="lpick" data-do="pickup" hidden>端起餐盘 · E</button>'+
+  '<div id="linline" hidden></div><button id="ladvance" hidden aria-keyshortcuts="W ArrowUp">按住排队前进</button><button id="lpick" data-do="pickup" hidden>端起餐盘 · E</button>'+
   '<div id="lbalance" hidden><div class="lmeter"><strong id="ltilt">调平餐盘</strong><div class="lbline"><i id="lneedle"></i></div><div id="lsteady"></div></div>'+
   '<button data-do="left">向左调 <span class="pc">A</span></button><button data-do="right">向右调 <span class="pc">D</span></button></div>'+
   '<div id="lpause" hidden><article class="lcard"><h2>比赛暂停</h2><button data-do="resume" class="lprimary">继续比赛</button><div class="lways"><button data-do="retry">重新选路线</button><button data-do="exit">退出比赛</button></div></article></div>');
@@ -279,7 +279,20 @@ function makeLunch(g){
  function pick(i){
   if(state!=='choose')return;
   selected=i;state=view.dataset.state='queue';heat.join(i);
-  $('#lorders').hidden=true;$('#linline').hidden=false;g.tone(653,.08);g.reset()
+  heat.player.queueAt=g.walker.slice(0,2);
+  const hold=$('#ladvance');
+  hold.hidden=false;
+  hold.onpointerdown=e=>{
+   if(paused||state!=='queue'||e.button!==0||g.keys.has('line'))return;
+   e.preventDefault();hold.setPointerCapture(e.pointerId);
+   hold.dataset.pointer=String(e.pointerId);g.keys.add('line')
+  };
+  hold.onpointerup=hold.onpointercancel=hold.onlostpointercapture=e=>{
+   if(hold.dataset.pointer!==String(e.pointerId))return;
+   delete hold.dataset.pointer;g.keys.delete('line')
+  };
+  hold.oncontextmenu=e=>e.preventDefault();
+  $('#lorders').hidden=true;$('#linline').hidden=false;g.tone(653,.08);g.reset();g.focus()
  }
  function stairPick(side){
   west=side;tracks=C.routes(0,upper,west).map(C.track);prep()
@@ -351,32 +364,66 @@ function makeLunch(g){
   g.angle+=dt*2.1*(n('q')-n('r'));
   const scale=dt*pace/Math.max(1,hypot(x,y)),a=g.angle;
   const dx=(x*cos(a)-y*sin(a))*scale,dy=(x*sin(a)+y*cos(a))*scale;
-  let dist=0;
-  if(dx||dy){
-   if(state==='queue'){
-    const [u,v]=C.local(g.walker[0]+dx,g.walker[1]+dy),lane=C.position(selected);
-    const ahead=heat.queue[selected].indexOf(heat.player);
-    const limit=-7.33+.774*Math.min(ahead,10);
-    if(v>=limit-.035&&v<2.65&&(v>=.98||abs(u-lane)<.58))dist=g.move(dx,dy)
-   }else dist=runningMove(dx,dy)
-  }
+  const dist=dx||dy?runningMove(dx,dy):0;
   if(dist>.01)lastTip='';
   g.refresh(dt,dist>.001);
   if(state==='run')progress=heat.track.closest(g.walker,checked).s;
   return dist
  }
+ // Queue controls use the dining hall's own coordinates. Forward is
+ // progress along the chosen line, even when the camera points across it.
+ // Every displacement consumes directional input and a bounded step.
  function serve(dt){
-  const q=heat.queue[selected],ahead=q.indexOf(heat.player);
-  if(heat.player.ready){
+  const line=heat.queue[selected],p=heat.player,ahead=line.indexOf(p);
+  if(p.ready){
    state=view.dataset.state='pickup';pickupAt=heat.time;
-   $('#linline').hidden=true;$('#lpick').hidden=false;g.tone(690,.16);g.reset();g.focus();return
+   $('#ladvance').hidden=true;$('#linline').hidden=true;$('#lpick').hidden=false;
+   g.tone(690,.16);g.reset();g.focus();return
   }
   const [u,v]=C.local(...g.walker),lane=C.position(selected);
-  const dest=C.tail(selected,ahead);
-  manual(dt,v>0?3.45:2.48);
-  heat.player.queueAt=g.walker.slice(0,2);
-  heat.player.atWindow=ahead===0&&C.dist(dest,g.walker)<.28;
-  $('#linline').textContent=abs(lane-u)>.58?'移动到 '+(selected+1)+' 号窗队尾':C.dist(dest,g.walker)>.42?'自己向前走到排队位置':ahead?'前面还有 '+ahead+' 人 · 按方向前进':'等待取餐'
+  const prev=line[ahead-1],slot=C.local(...C.tail(selected,ahead))[1];
+  const limit=prev?.queueAt?Math.max(slot,C.local(...prev.queueAt)[1]+.70):slot;
+  const n=k=>g.keys.has(k)?1:0;
+  g.angle+=dt*2.1*(n('q')-n('r'));
+  const x=n('d')-n('a')+g.stick[0],y=n('w')-n('s')+g.stick[1];
+  const hold=n('line'),forward=hold||y>0&&abs(x)<=.42*y;
+  const step=dt*(v>0?3.45:2.48);
+  let du=0,dv=0;
+  if(forward){
+   // Cross the foyer to the correct queue before approaching its tail.
+   // Do not snap to a slot or let a moving crowd pull the player along.
+   du=lane-u;
+   const aligning=abs(du)>.18;
+   dv=Math.min(0,Math.max(limit,aligning?1.65:slot)-v);
+   const scale=Math.min(1,step*Math.min(1,hold||y)/Math.max(.00001,hypot(du,dv)));
+   du*=scale;dv*=scale
+  }else if(x||y){
+   // Sliding along a boundary still permits the other axis to move.
+   const scale=step/Math.max(1,hypot(x,y)),a=g.angle;
+   const dx=(x*cos(a)-y*sin(a))*scale,dy=(x*sin(a)+y*cos(a))*scale;
+   du=(dx-dy)*Math.SQRT1_2;dv=(dx+dy)*Math.SQRT1_2;
+   dv=clamp(dv,Math.min(0,limit-v),Math.max(0,2.62-v));
+   if(v+dv<.98){
+    if(abs(u-lane)>.54){
+     dv=Math.max(dv,Math.min(0,.98-v));
+     if(v<.98&&du*(u-lane)>0)du=0
+    }else du=clamp(u+du,lane-.54,lane+.54)-u
+   }
+  }
+  let moved=0;
+  if(hypot(du,dv)>1e-7){
+   const [X,Y]=C.at(u+du,v+dv);
+   moved=g.move(X-g.walker[0],Y-g.walker[1])
+  }
+  g.refresh(dt,moved>.001);p.queueAt=g.walker.slice(0,2);
+  const [nowU,nowV]=C.local(...p.queueAt),off=abs(nowU-lane);
+  // The whole width of the waiting lane is served, including both edges.
+  p.atWindow=ahead===0&&off<=.58&&abs(nowV-slot)<=.32;
+  const onSpot=off<=.58&&nowV<=limit+.16;
+  const status=p.atWindow?'正在打饭，请稍候':ahead&&onSpot?'前面还有 '+ahead+' 人，等队伍前移':
+   (off>.58?'对准 '+(selected+1)+' 号窗':'前面 '+ahead+' 人')+' · '+(hypot(nowU-lane,Math.max(0,nowV-slot))).toFixed(1)+' 米';
+  const hint=$('#linline');
+  if(hint.textContent!==status)hint.textContent=status
  }
  function step(dt){
   if(!state||paused||!['run','count','queue','balance','choose','pickup'].includes(state))return simulate(dt,true);
@@ -489,7 +536,7 @@ function makeLunch(g){
   }else if(state==='pickup')label=C.menu[selected]+'好了，端起餐盘';
   else if(state==='balance'){
    label='把指针调到绿色区，稳住 0.8 秒';showBalance()
-  }else label='师生饭堂 · '+(selected+1)+' 号窗';
+  }else label=(selected+1)+' 号窗 · '+C.menu[selected]+' · '+(typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches?'上推摇杆或按住前进':'按住 W 或 ↑ 前进');
   $('#lwhere').textContent=label
  }
  // Keep joint end points coincident after the upper bone rotates.

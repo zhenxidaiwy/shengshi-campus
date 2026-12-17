@@ -268,3 +268,21 @@ body:has(#lunch[data-state=run][data-seated="1"]) #hud9 #joystick9{visibility:hi
   background:#122d31ea;border:1px solid #ffda9850;border-radius:18px;color:#ffda98
 }
 @media(max-width:360px){#lunch .lessonLinks button{padding-inline:1px;font-size:12.5px}}
+
+/* Manual movement in the dining hall. Keep the hold target clear of the stick. */
+#lunch #ladvance{
+ position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(38px,env(safe-area-inset-bottom));
+ min-height:60px;min-width:155px;padding:12px 21px;border-radius:15px;
+ background:#ffda97;color:#153331;border:1px solid #fff2cc;box-shadow:0 4px 22px #08272b44;
+ font-size:17px;font-weight:700;touch-action:none;user-select:none;-webkit-touch-callout:none
+}
+#lunch #ladvance:active{background:#fff0ce;transform:translateY(2px)}
+#lunch[data-state=queue] #linline{font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+@media(max-width:400px),(max-height:430px){
+ #lunch #ladvance{right:max(11px,env(safe-area-inset-right));min-width:130px;padding:10px 13px;font-size:16px}
+ #lunch[data-state=queue] #linline{top:103px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #lunch[data-state=queue] #lwhere{top:64px}
+ #lunch #ladvance{bottom:max(20px,env(safe-area-inset-bottom));min-height:51px}
+}
