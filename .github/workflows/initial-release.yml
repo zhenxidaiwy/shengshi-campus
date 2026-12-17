@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -f index.html ]]; then echo 'Already imported'; exit 0; fi
+          if [[ -f campus.bin ]]; then echo 'Already imported'; exit 0; fi
           python3 - <<'PY'
           import concurrent.futures, hashlib, pathlib, time, urllib.request
           files = """
@@ -310,6 +310,10 @@ jobs:
               digest, name = row.strip().split()
               target = pathlib.Path(name)
               assert not target.is_absolute() and '..' not in target.parts
+              if name == "index.html":
+                  original = target.read_bytes()
+                  assert hashlib.sha1(b"blob %d\0" % len(original) + original).hexdigest() == digest
+                  return len(original)
               assert not target.exists()
               for i in range(3):
                   try:
@@ -334,6 +338,6 @@ jobs:
           PY
           touch .nojekyll
           git add -- .nojekyll app.js camera.css index.html movie15.jpg plan.webp reunion.mp4 campus.bin paths.bin sky.bin friends.bin photos stories views
-          test "$(git diff --cached --name-only | wc -l)" -eq 285
+          test "$(git diff --cached --name-only | wc -l)" -eq 284
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish the verified game, campus geometry, trailer and photo collection'
           git push origin HEAD:main
