@@ -1,0 +1,339 @@
+name: Import the verified campus release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/initial-release.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'zhenxidaiwy/shengshi-campus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the original static files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f index.html ]]; then echo 'Already imported'; exit 0; fi
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, pathlib, time, urllib.request
+          files = """
+          97849757d3f30fa567540a8954f8b342f63ecf02 app.js
+          8e6125ba3e4dbc214ffa79f75e747d36e8ac9604 camera.css
+          740cd19ea67f114e18a73e9545558968ce93484e campus.bin
+          f428ae9e5b31e321d173c7136356d3e83bdd21b2 friends.bin
+          635c2b99a72d1ee1882aa494b80438d217afac59 index.html
+          693d1834eede55ca7833c933e47dbfed1e55e077 movie15.jpg
+          6a42c8c0d487e491870ce9428c172365f4338a86 paths.bin
+          e83810bafd5778b4ee470d9bdf582285fc354dd2 photos/aerialA.jpg
+          e8820ac6bd6b9597a9db8f96a78c9ee6c6adbd69 photos/aerialB.jpg
+          1b6485375058e122ee1e37f7bed00527c02228d6 photos/backMap.webp
+          dd0ee1728efc9497cc18b904fc0de5c6ca90efe9 photos/bookAir.jpg
+          d89dc228675a2499c106e55a805e1c4d74bfc4a6 photos/bz1.jpg
+          ff44c2c927dfb85895f36609888cfbfa2ce6d12e photos/bz2.jpg
+          f6d9333ff5d0551dc7253ab54127ad8985c6b97e photos/bz3.jpg
+          7f87116bd811d8c75059309b24904f628455428d photos/bz4.jpg
+          b0196ca33269ba4a7c12c82de3e6da13f9f45d19 photos/bz5.jpg
+          090aa3cd8b3c5f7b0079fbbaf4b7e3c761f4f32b photos/bz6.jpg
+          70e00a5356fda88a7560a94bb702ec2cf1d26635 photos/bz7.jpg
+          e49f623b8c0a1608f3afedbabe1f50ccdfe41f82 photos/bz8.jpg
+          832e67d246146ad2d4b140f8e94098723b42e004 photos/canNew.jpg
+          61518eab794751a1e4704dacfca3a788d147219a photos/courtNew.webp
+          7b30fa7bf8821f66f5e4f80dc916f4378c922d71 photos/dormB.jpg
+          bc824375ccb68d5f2a3ec21fb68b388fa316e6dd photos/dream8.webp
+          5ed2e92b67f0f193e072004576774e0792b49158 photos/dreamPoint.webp
+          d6df1342bc2541747a6807b00a23e0baa1a34763 photos/dzA.jpg
+          336ba6eb411028298eca70ee94d1331b785d1f7f photos/dzB.jpg
+          84d9065caf4c3e4c4c6a68744495dc45b087e80a photos/e01.jpg
+          da8e938cbfd025a2ca0dcdbce36c408d05425b3d photos/eastDetail.jpg
+          d88a9576bfe85f91d46c2e80e57c8126db1a1d3a photos/einPhoto.webp
+          ac91e08503c44d12fa901a3ce1e2ad907aa36cc9 photos/entryLX.webp
+          e28e70ee739c4c017980fcf52a7a1e649ef81900 photos/entryMark.webp
+          f989874ba5840700c9781530b4ab433957e859b4 photos/erA.jpg
+          83071bc7d3195cc56e2ccdf944bf51a487fac822 photos/field.jpg
+          6b8cc09c3ec692194d8de33c0d4583f3ae64d2d9 photos/fitMark.webp
+          da99ec0aafdbcbe43243d6f8d17e193a9318abc6 photos/flagNew.webp
+          638753d127d2554fee111e8af1dc28ef29918712 photos/geNew.webp
+          338c529e23150d6af3a3833dff5dd67c617ebf45 photos/gezhiB.jpg
+          135772903f85f320b5d5225397fd4e660c1970fe photos/guide14.jpg
+          68961b8420025dff5ff47de432a11c9a301abd0f photos/guide15.jpg
+          7d13bda8a1a8868999c0dd425b4714b539a4c4ec photos/guide17.jpg
+          e628ede7556c6d7b603a3e8f7b0a5f48d5dd5872 photos/guide18.jpg
+          4a856e9118222ce5342dd62fea8b5fd2435a6474 photos/guide19.jpg
+          16ec168d73a062c551a2ceee1b8b7e18bef427ff photos/guide22.jpg
+          8868f3e83b1967e02024d1b38abc9b8343b70f2b photos/guide24.jpg
+          622359b0080f630edc771a964928c3a183a54023 photos/guide3.jpg
+          a3795405c7bdf3453e7865f9d2737fd6b443bf13 photos/guide4.jpg
+          ab168fef8d891734de804c83db604f18a69fcdcf photos/guide5.jpg
+          9d1c7c10f1240caf87c54126b0320a8b16faefdf photos/guide6.jpg
+          0ba866f09713c71dd39d1bd9bf5eab737c158594 photos/guide7.jpg
+          8d5a47701bb5e1e60ed6d31da2f240765fad5cc5 photos/gymFront.webp
+          0e399fb983d0ae3c9125b6f6760be6e886fb7de2 photos/gymIn.webp
+          9f31a07e6d70b223c13f6c45811948821e5fce3e photos/hall8.webp
+          535496423ed285a8547df3118904144d907270a2 photos/hand.webp
+          4d6114916c594b5ef56cd77463a11f17904e618d photos/jyA.jpg
+          fb3d7e644044536fbe1278e8d60261ef49b3cf3d photos/kongPhoto.webp
+          ae82e311c10dbc391d9aba01277f830be022268c photos/letter.webp
+          9884bcdc94b3bb69d3fc86c46f203f64e3f8e8d6 photos/lexNew.webp
+          def2b4e892ec85d204f79b5d09a262c544f91109 photos/map6n.jpg
+          d43bb93e4b0462b78269c6593787362738405fdc photos/map6s.jpg
+          471ef0b9f529aa9dfac40b38a75c33ceb9bc356e photos/mapDz.jpg
+          042e1339a154d30505793c4cc2b81ad4bac08186 photos/mark.webp
+          3ec594b4f814db2240a2cca0b63ac0fe8feae4ac photos/may01.jpg
+          807ba7c1812e7003f101245fb094e37cd40fe014 photos/may02.jpg
+          4baa15e55caea3a322f77eb12dba54ffad582dd1 photos/may03.jpg
+          8819c53795c8d135d2ea63ec679e771809a7af07 photos/may04.jpg
+          6b8af97bfe7ac53f187833c81ecc4bfe90b029bc photos/may05.jpg
+          8d7393cc01389c6af0ee220c44d15411e6da73e3 photos/may07.jpg
+          4b2314086700a6fd7bbd80bf813db40efad4f85f photos/may08.jpg
+          0c2a3b2a62b983ac536c2d88fda132cf3d8c0480 photos/may09.jpg
+          eb3a24376d4b0e5b9035bd245baec218ddd26465 photos/may11.jpg
+          e9ccafc34d92692a8d8a7ca1a9b1605bb54f2440 photos/may12.jpg
+          b17097b48edce9f3c16ae26ec99ab5761f499276 photos/north6.jpg
+          1c0a92d64580e1658f92a11b7af65710558ab724 photos/north8.jpg
+          f448b6f359a64577d4fe4e2d54b433ef0cc7a039 photos/old0.jpg
+          fd9daeb2be8c992ba0c7c689a236acd113ef2172 photos/old1.jpg
+          3a64ad037c86e3c731ddb44e963a4e3beb60f943 photos/old3.jpg
+          a40249db58b2aa67275b05e5ddc8952f3bb03baa photos/old4.jpg
+          002421849dd629fc39e3d93687587b6456055d50 photos/om2.jpg
+          56d1a1e903c5e419af4a1fc90073924485d888cf photos/omA.jpg
+          d2bc3651931bafd86f913a20792e81fa1c8eb731 photos/p01.jpg
+          0d0d96f56b83569a8a1cad9f9118b049bed05fa7 photos/p02.jpg
+          5cf5598a239af87738d7eb476607d1fc623236b3 photos/p03.jpg
+          8797ff716e781ab0700f2e14928568ee0ff8a94f photos/p05.jpg
+          ee25cefdab51f0ec33582c9b9f0e60ccba06f057 photos/p05a.jpg
+          05644b8fc8521f8a385ac181799965d1210dd908 photos/p06.jpg
+          fd7fab77b39f8aa7da4e83f2b1228ad848b81d81 photos/p07.jpg
+          62152ae371e1299b21a6f4736a3f303f6bdae126 photos/p08.jpg
+          14e135b1ed5e527525371492adce7360ba7b351c photos/plaque09.jpg
+          e180346dc2ad48d8ee4d528ca0c802ac02232eb4 photos/pole08.jpg
+          523b046bd6e484e28b63b4f5117ebaa6ea8d99fc photos/pond8.webp
+          9f30b35311718cfd686f99f69c58c5592d67c387 photos/road1.jpg
+          ed5607b88074328681d5a1df09f98eef70093488 photos/romanB.jpg
+          62a68ce4c1809c4d30ba165f79bf0bb9627ff7d4 photos/romeNew.webp
+          baa61966a2f9e03e82103d281c59128779a43f02 photos/shopPoint.webp
+          a936e3e3734a53441ce4eff8b520fc09f1af03ec photos/signDz.jpg
+          00d62e471ce45ddcc1b5e755d9cd9d85909ee57e photos/slogan8.jpg
+          43ddf7b2cdc8fa0bc056cbf52849f6bbc0f6f505 photos/ssCourt.webp
+          09f834f92efbf00c148f93846cb40fa8c4580ba9 photos/stage.webp
+          a5559d13c506d1a78f6ff798f69804e13d25f75d photos/stair.webp
+          6e508c7cbdd83d76a4b2d4b63517e4621f52b688 photos/stairsB.jpg
+          45391be3fc3aac40c2acbcb1bdc9fa6342a2f523 photos/tenA.jpg
+          3a99c6634800abcf16387685cd518eddc7b60175 photos/tx11.jpg
+          bc94318ea7ff57627d338fde26f606e35d587fcc photos/tx7.jpg
+          67d00909454d47348235a55342800891d7996d44 photos/tx8.jpg
+          b8a188bc6688b4674467ddb29817659dcb20efe3 photos/wallA.jpg
+          19ba0707681d27a48869f302995bbb0b439ff291 photos/wanFront.webp
+          dc955158233caa5cbef6f939ff74ef9d39ce2477 photos/washMap.jpg
+          31610709f0bc3a2d18dc4bc4c4f494681e7201f4 photos/wyNew.webp
+          38bd1145e18035e352ace958e970ade6d3419135 photos/yu1.jpg
+          f7cd1377545dfdb9bb4c20ed03bd915b39478351 plan.webp
+          2b1fa254d1cfc28495a95b563041c854da5ab5dc reunion.mp4
+          7856e85ae5ac27e4a367ed948ee5c6d601fd4b8c sky.bin
+          28630a4d67798f8bdd7e14f742c9da2377cf8600 stories/century0.webp
+          5e6efdfe191fe3c10df50b48863e571f131284e5 stories/century1.webp
+          870e4d14dc0e92f115a0354e58e9c25990bbaf80 stories/diploma0.webp
+          ce24d6b153ce927df15fc594e7c50cd5d223c1b0 stories/diploma1.webp
+          cefdb485e8d3a124096fc3df4bd4762260547c28 stories/eighteen0.webp
+          e6b1fe6691af48548cf286e709696852f57ac535 stories/eighteen1.webp
+          aa1397d14bbf92c9df21abd7180e755bdbc3cc3c stories/exam0.webp
+          3af6329c10d67431f2827e31f6adf8d6bda0adfe stories/exam1.webp
+          16022efcb54cda2c6ffab45ab04be52e57a343ff stories/gate0.webp
+          8b35305132952651cbff5d5dcf88249d9f5b8c5c stories/gate1.webp
+          94d0a2ca3e4c93198b95629393308fca6cdfa0cb stories/lesson0.webp
+          6b9889b7efe2f856d77c1ad000b00f1e1f76844a stories/lesson1.webp
+          945141352551d8543491632829d4bafe6d27d375 stories/oath0.webp
+          90878ecea81fb7fcd05ad239a1ba070c43e716f9 stories/oath1.webp
+          a2d7c5dad0f989b6d01b9ee74c584b67b16a493b stories/office0.webp
+          524b152dca3c779740010ebbd06824637ed8b7e9 stories/office1.webp
+          4840f52500a44bd88ecba501bc177565c2bbffe8 stories/pond0.webp
+          7817550c7ac9f130f071d6c63ac16f2574aa9e26 stories/pond1.webp
+          1c4bd6ee6211c343532cde60d1a2454e5f276fef stories/red0.webp
+          66d26e9f9bfe87d6d727aff868fdcd3bd591c5f1 stories/show0.webp
+          4ac39610480a0ae69a3bc971406ee2efc57d500b stories/show1.webp
+          919b27b21d7d484836fe767a45edc82091a9dc00 stories/track0.webp
+          c98ad3027ba49dc7ef380418b63018b770cb435d stories/track1.webp
+          a85b8a61243b4161d60ec8a6fd51ccedef031cb8 views/00.jpg
+          e56e0e816926c2842f79c5d3d385dbadc5ecdf6f views/01.jpg
+          fa87fa342e62d3e4033ec7026ea09883e43cffc2 views/02.jpg
+          c28531662df1892518465631e6144a87f1f14ec0 views/03.jpg
+          d45e19e17ccfaa5bfe523f602d7c2518efe9fa05 views/04.jpg
+          33bbc890e0780fa9ec8f26e1e8576d0c14b0ce97 views/05.jpg
+          d697dc416d78b34458d0ec5ea01e65339dc91faf views/06.jpg
+          46d9a5f4a560776e7228da642431239d9d66eacf views/07.jpg
+          bd053fb459b4c17fd40c8d45a6996cf7791d42ad views/08.jpg
+          582ae1c9fef94adb4a76f33119a0d100a0d9522a views/09.jpg
+          19239c53521295def734f7b775c02db0e1bab48e views/10.jpg
+          47e5a129e14f6fe5b73f582c76ca51a752a6ff8c views/100.jpg
+          ce43e384684305485e0d95781da414431bb7afdc views/101.jpg
+          1873fc4f4d2f9baa033c069ce21ea3f0418ebacf views/102.jpg
+          d3c6e004772c763274d3dcf81f4cb0aca6ebd905 views/103.jpg
+          91d32265380c70040ebaffaf80746017f2d072a6 views/104.jpg
+          f586268b570944b8d2dba333cb1836b24c81c702 views/105.jpg
+          6fb1b3e6d7b3ee1feaf0c58ebd6f9342982c0177 views/106.jpg
+          001a8a1d53c44bb95b9c9186f88a3df0aa752562 views/107.jpg
+          cecfd0e5edafd6e40019155136316db63cf9c387 views/108.jpg
+          726f720fa8a156ac7c3c7cc80ea1b2d6ccd850a8 views/109.jpg
+          800531ed681b6950b31d4130fec24260fceeb55e views/11.jpg
+          14e1093d2e6d898596fd7745b1b4ab96593d6213 views/110.jpg
+          6812354c072a751fbe100e40831a6a32a429aef4 views/111.jpg
+          a36ff0dfd538d36fe86bfd031adb7726e4fab1cb views/112.jpg
+          29a498b58d3f315a0c300a59598fb239117c1d68 views/113.jpg
+          0347b09cc51d2b0c88a8795bbd59621f76a66df7 views/114.jpg
+          f95ec8f0a7ae3fef204ca39e9cf3146d4e2288a4 views/115.jpg
+          b6c70e89c63bd16a765f6b1e3879398adef123c1 views/116.jpg
+          a623c93dcef195996db3b93145f32240a6179e6c views/117.jpg
+          2f265ea95a63e96ac9f8071b00804d6304abf378 views/118.jpg
+          fe36101a1765864eade83cdb9a7aa7edba4f6d80 views/119.jpg
+          d2bc163ff7a46d1e11c1c47eae2395dc2c6661d0 views/12.jpg
+          77e4af82e3bd05542d5b0bf68ae162f21cd4a79f views/120.jpg
+          71eaad5cda45556487acbb127212f27cc8e2c9bf views/121.jpg
+          b66fd79462f018ec6e046ecb933e9059576bbb84 views/122.jpg
+          e739d123e67f0966f6462582bc06551a05120c6e views/123.jpg
+          b3799bcb5dfb27c651a7588af64f86e55ca27a77 views/124.jpg
+          97a6d15e0a192b228de36cec9845e2d07ea96847 views/125.jpg
+          ea806b0470a7a519a85560aa0de797cf748a6d37 views/126.jpg
+          be16c23a7c6468236c64c8fd3efca45b536dd9c5 views/127.jpg
+          a6ad031fff17b15dd29b8317a27438b417d349b3 views/128.jpg
+          5d4dfbe3358f6f3344fcb4948f80ac645d1fba78 views/129.jpg
+          40df6a97ece10cea03e68f8d077c252918f7bbb1 views/13.jpg
+          b08cfc9cd3909106751d56876431682c1c2ebce0 views/130.jpg
+          2101921d67f7919f2da98a37f087315536ea7bf6 views/131.jpg
+          dc1d07ebb0c8b34a92fa5a630e842de78af57137 views/132.jpg
+          5fdb343298ca35221052452523b12d14a34bee90 views/133.jpg
+          fcb97b1ecb801f2fc006338fda4f6722295bcd81 views/134.jpg
+          7df856f57b1f8c88bca79f5789fa0d55926f1c30 views/135.jpg
+          ddbf444e68d7182d95a674504c6f936d88f21065 views/136.jpg
+          58c6ceb9c33959ca1e6e235e74e686831206e630 views/137.jpg
+          d88a59c8d0dc99665031994bd3841e75c1a45fa5 views/138.jpg
+          5dbc7e25c2e32bd170d20caa955414a4d7e0c189 views/139.jpg
+          f010ac55e8d2909654603f0a6456e8155bff8223 views/14.jpg
+          03bbe674579f37f0247d8f9a4e1fb3334a86542c views/140.jpg
+          d1f92999f2e4c2386b1a5cf433facf85737c288d views/141.jpg
+          9982c5bd5fa1aa7228faab64999076bf54fd2bd4 views/15.jpg
+          0f0a44a09688d6b440e9c6b6fe305362ef004561 views/16.jpg
+          cb4030825c40e4dd4cef43b13f2e716d38a7f049 views/17.jpg
+          843790b2a7f95dea165339d26df9ccd96291e809 views/18.jpg
+          891df386dfd14fab09bb7c999c69b5c9296cfed5 views/19.jpg
+          5cd1a3f2696c13d1032c7578dbe5aa9a2a4febb2 views/20.jpg
+          9517eb46208fddd5b162c7cd074395cb9cdd5841 views/21.jpg
+          95773cb1382a76c2e0ce0e55d59381424ae08b80 views/22.jpg
+          d4d43d80df8fa0158f8d5bf782f1672a7aa03e32 views/23.jpg
+          989c1b4643e230e1954909b6ba972b1869d111f3 views/24.jpg
+          91a2aca0b50ba2d6b0240978595bb7a9247c4fac views/25.jpg
+          8db5f92b5709991c3d62be4ea32df213d1578551 views/26.jpg
+          33dea808cfb78fb97a80140253e3aa338d1f7647 views/27.jpg
+          445755a2b495befac4d2173390cc25589f661c24 views/28.jpg
+          c58a99fca6ffce7684d463c7e862b9dc66396e64 views/29.jpg
+          86704188b6f9c2494ccb06921f7ca6272bea8f6f views/30.jpg
+          092284c3b8ad20678d710a06ecaec9357b83360a views/31.jpg
+          436d546df56c650c7dc6f47c4c898bd3dc237f40 views/32.jpg
+          6ded9874b3830fe483f1cddff0d054bece2d203d views/33.jpg
+          f97d87cec7e52d0efc9416753ae33e537e5547fe views/34.jpg
+          9ffd09c6e7a44ee67a369f132bb3e63bcf5f7d82 views/35.jpg
+          fa1ad7463c36f560b8e2dd91039b2214ebc1d57a views/36.jpg
+          9062f3e62b59c980519f4f6ca052d989c99f19ba views/37.jpg
+          9c0eaef13bb3febd750aee57806471725126c3e2 views/38.jpg
+          34bc536e533e930a0570ebbc4b582a53d4c33ca0 views/39.jpg
+          54ad9f430f2f68ccebdb8c7024de4083c253fdaf views/40.jpg
+          533d1e91a78d1b6ed8aa70328b5e90959a31687f views/41.jpg
+          c931b3591440d17f7e4de1d2c3c2e5fea2809b23 views/42.jpg
+          fccc14d85e619f359fd0f44d36cf6539bb3b3d2e views/43.jpg
+          665ef3d24c0ecd4e5c0a39ec67f41afa5a87687f views/44.jpg
+          f4c73ed395e465767869781ae7e4e7c90707cb26 views/45.jpg
+          38cdf20d20ee99fd91ffbbc4250bb4366e0a0389 views/46.jpg
+          fcaec755b3037c73dc2ad1dbc5f532cb185f0d35 views/47.jpg
+          a9bdd4cf32b1cfd612734d2351e6abc56173408e views/48.jpg
+          beba8212930dc51719fe3f221b08708d3744d3bf views/49.jpg
+          09338c707ccc4b165b2b3a6fd5d90a88f7af696b views/50.jpg
+          38c72124780576a31c3e80550e446b47fe382553 views/51.jpg
+          639aaa999a8247121bf4ae4d11b50017dff88f93 views/52.jpg
+          a452fa664b88be651af539535dba1b09148cb226 views/53.jpg
+          526bf23eca8a8b120b1fb67e9ca9ae49360e236a views/54.jpg
+          999df70e560a37881a81882b41a2df5ad06f72f1 views/55.jpg
+          730829df753deb1e7d2691583f79f07aa2b7cf65 views/56.jpg
+          a9a229bb5e0a622d66ef90fec472e8ca8707a777 views/57.jpg
+          cbaacb3dd3eb68088075fff1f145322c07c19ff6 views/58.jpg
+          91a88d576a706e13782dd075ad1e07e5d9517bf9 views/59.jpg
+          dfe5dbf5c75c323ce0461f4d5022be51df46df9d views/60.jpg
+          692b3936cb11d07dad6a19551906be3e3af2a01e views/61.jpg
+          2997671d9410d967b96289b0e17395d03cc1de00 views/62.jpg
+          063172cbf1772ddf415f7159d6ee388f194a85b9 views/63.jpg
+          ebbbd5e9b268fe7b1d486a7001c9820fbf51bc4f views/64.jpg
+          33ef150853ab92373a1571955c0aada284b3747f views/65.jpg
+          85b9665d4093d83d6c0cfa464d3d28c4585bc654 views/66.jpg
+          cc061f27941b685f6e7f0353cbb9a5f6b926ea3e views/67.jpg
+          f5af021ca560d54e02c70ae0431777fbbab27291 views/68.jpg
+          fdbf1cff924005aff50810fbae74a218004f6f10 views/69.jpg
+          e64c2f745d6191ed6100b0cec65851f26061fa4b views/70.jpg
+          b1472f0a02394ae006980a833faa1dfa337e4b4d views/71.jpg
+          773df05d0c00d38c3af9589df5dbc7fd52286085 views/72.jpg
+          c4f3bac273f147b1c3dfe0259f0e71fc7b09df38 views/73.jpg
+          c80e729d408e0af93b724411bf0b2562f9575a67 views/74.jpg
+          dc380b71a4d8b727e2b118ce301ec459e722ec07 views/75.jpg
+          3f13d1ba6ad1b1ac9f6994ea54ef0509c27ef4a9 views/76.jpg
+          d89b8436930a7dde14977615c9402c5a013f3aab views/77.jpg
+          c7e7841116bde52504a81b870212799ca0f70e55 views/78.jpg
+          7ae0ddb6b45643f6c1797ba8cfc47c2d493ad948 views/79.jpg
+          c5bb8f967aeb89d3a129aad8bd8db970586d7f79 views/80.jpg
+          5c1f9af84bed26ef637eba776c48ef710aefd9b9 views/81.jpg
+          202ee3c5f2754740fc7277d49088d4b3891a3822 views/82.jpg
+          b0b5d49398933f9ff88523930302b286b70ae167 views/83.jpg
+          3d3289f4bfa501bd838cb9650f9c1ecae9342100 views/84.jpg
+          48231933b24c604c935556c75aefb5f3e2fc1357 views/85.jpg
+          f4ef7bb21767d937e72fb2e032819b618826888c views/86.jpg
+          4b0c203433819ead3a64381870ec3d3d4f8fcfb6 views/87.jpg
+          0579b96292fe30a57bb34efc628a9bcc535b0f32 views/88.jpg
+          591455733872fb28c002324405e9f0ccd7fbdc7e views/89.jpg
+          cc9f457d86fb217324d82c0e2d59acf10064a087 views/90.jpg
+          7b2e06d4039659b294de1cc882dcb2e3db1e2eb5 views/91.jpg
+          d00d7aac77103c49d1abbe1286df47b4d474e199 views/92.jpg
+          cdf13a2d2349e7e7a3a182ccd0f53686cfec1c27 views/93.jpg
+          ef41fc1b249d782b6cac8e0a8c6c52f10b2c2943 views/94.jpg
+          40bf311b7605f6a241fafe07e80076ba27e21ba7 views/95.jpg
+          01b1e20d6c399e275cfdca78ad699cfd99d8018d views/96.jpg
+          319762d3761f00f23647fe13551cf4f1550b2084 views/97.jpg
+          b6e4b5ca7d8cc5c45abd6670b7e2a24343656862 views/98.jpg
+          f88e41deb35929d2297325caacfcd6045f96d977 views/99.jpg
+          6786ef7855e535a5ac9c1cf21c86acadc0472e3d views/bear.jpg
+          4a1e6352c956e261ad5a0716187c844df357a788 views/friend0.jpg
+          749baac6648712db532e5439f340d90c4d7e3907 views/friend1.jpg
+          d06fabdf2fbd5b961f6c7c1f7c62d13695770376 views/friend2.jpg
+          70f9623215585f84c91fe7bea5e05ea43543808a views/friend3.jpg
+          1af699c29892b3d430c282f3921cf89899b1a02e views/friend4.jpg
+          8421b099e21918d955eef826d823af4bc65dc6f1 views/friend5.jpg
+          """.strip().splitlines()
+          def copy(row):
+              digest, name = row.strip().split()
+              target = pathlib.Path(name)
+              assert not target.is_absolute() and '..' not in target.parts
+              assert not target.exists()
+              for i in range(3):
+                  try:
+                      request = urllib.request.Request("https://shengshi-liwan-campus-m7k3.bushyattic256.chatgpt.site/" + name, headers={"Accept-Encoding":"identity"})
+                      with urllib.request.urlopen(request, timeout=55) as r:
+                          data = r.read(25_000_000)
+                      sha = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+                      if sha != digest: raise ValueError(f"{name} does not match release ({len(data)} bytes)")
+                      target.parent.mkdir(exist_ok=True, parents=True)
+                      target.write_bytes(data)
+                      return len(data)
+                  except Exception as e:
+                      print(name, e, flush=True)
+                      if i == 2: raise
+                      time.sleep(2 ** i)
+          # Check the origin and release before fetching any of the larger assets.
+          probes = [r for r in files if r.split()[1] in ("index.html", "camera.css", "campus.bin")]
+          for row in probes: print(row.split()[1], copy(row), flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              total = sum(pool.map(copy, [r for r in files if r not in probes]))
+          print(len(files), "files verified")
+          PY
+          touch .nojekyll
+          git add -- .nojekyll app.js camera.css index.html movie15.jpg plan.webp reunion.mp4 campus.bin paths.bin sky.bin friends.bin photos stories views
+          test "$(git diff --cached --name-only | wc -l)" -eq 285
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish the verified game, campus geometry, trailer and photo collection'
+          git push origin HEAD:main
