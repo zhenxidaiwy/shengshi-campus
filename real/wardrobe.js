@@ -12,7 +12,8 @@ const CampusWardrobe=(()=>{
   {id:'flower',name:'木棉花',color:'#ff6444'},
   {id:'star',name:'金星',color:'#ffbe35'},
   {id:'fish',name:'锦鲤',color:'#ff8737'},
-  {id:'jianzi',name:'彩羽毽',color:'#32b99d'}
+  {id:'jianzi',name:'彩羽毽',color:'#32b99d'},
+  {id:'couple',name:'双心',color:'#ff6187'}
  ];
  const {sin,cos,PI}=Math;
  const rgb=c=>[(c>>16)/255,(c>>8&255)/255,(c&255)/255];
@@ -156,6 +157,30 @@ const CampusWardrobe=(()=>{
    bead(-.006,-.024,-.018,.016,.018,.005,0xeb5923,.64);
    bead(-.052,-.021,.003,.009,.009,.007,0x342a32);
    bead(-.055,-.027,.006,.003,.003,.002,ivory,0,6,4)
+  }else if(id==='couple'){
+   // Two gilt enamel hearts. The smaller purple one sits a little closer
+   // than the rose one, so the raised edges never flicker where they meet.
+   function heart(x,y,z,w,tilt,bright,dark){
+    const a=cos(tilt),b=sin(tilt),count=32;
+    const point=(u,v,d)=>[x+w*(u*a+v*b),y+d,z+w*(v*a-u*b)];
+    function rim(i,scale,depth){
+     const t=2*PI*i/count;
+     return point(-(sin(t)**3)*scale,(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)+2)*scale/16,depth)
+    }
+    for(let i=0;i<count;i++){
+     const p=rim(i,1,.002),q=rim(i+1,1,.002),r=rim(i,.86,-.006),s=rim(i+1,.86,-.006);
+     const m=rim(i,.79,-.009),n=rim(i+1,.79,-.009);
+     const rimColor=i<7||i>27?0xffeba5:gold;
+     face(p,q,s,rimColor);face(s,r,p,rimColor);
+     face(r,s,n,dark);face(n,m,r,dark);
+     face(m,n,point(0,0,-.018),bright);
+     face(q,p,point(0,0,.009),0xb45532)
+    }
+    bead(...point(-.42,.45,-.013),.004,.009,.002,ivory,.68+tilt,8,4);
+    bead(...point(-.54,.18,-.014),.0028,.0028,.002,ivory,0,6,4)
+   }
+   heart(-.029,0,.011,.063,-.20,0xff4576,0xc32253);
+   heart(.034,-.028,-.014,.052,.19,0xc08af8,0x7e4ecb)
   }else{
    // Shuttlecock with three feather vanes, metal weights and coloured binding.
    for(const [a,c] of [[-.62,0xff5445],[.62,0x17b39c],[0,0xffc029]]){

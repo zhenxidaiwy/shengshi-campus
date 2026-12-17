@@ -1,0 +1,14 @@
+#photo9 #pair35{
+ position:absolute;top:calc(var(--safe-t) + 54px);left:max(16px,env(safe-area-inset-left));
+ padding:9px 15px;border:1px solid #fff3;border-radius:26px;
+ color:var(--cam-cream);background:var(--cam-bg);font-weight:600;gap:7px;
+ backdrop-filter:blur(12px);white-space:nowrap
+}
+#photo9 #pair35[aria-pressed=true]{background:var(--cam-gold);color:var(--cam-ink)}
+#photo9 #poses18:not([hidden])~#pair35{display:none}
+#photo9:has(#pair35:not([hidden])) #photoNote18{top:max(22%,calc(var(--safe-t) + 110px));text-align:center}
+@media(max-height:540px) and (orientation:landscape){
+ #photo9 #pair35{top:var(--safe-t);left:50%;transform:translateX(-50%)}
+ #photo9:has(#pair35:not([hidden])) #photoNote18{top:calc(var(--safe-t) + 52px)}
+}
+@media(max-width:370px){#photo9 #pair35{left:8px;padding-inline:11px}}

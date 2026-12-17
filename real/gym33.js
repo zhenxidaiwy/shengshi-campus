@@ -49,8 +49,26 @@ const CampusGym=(()=>{
   const d=clamp(u*Math.sin(a)+v*Math.cos(a),0,half);
   return (u-d*Math.sin(a))**2+(v-d*Math.cos(a))**2<r*r
  }
+ // The original 58 m slab overlaps two 24-sided circular bays. Their
+ // centres are 25.5 m from the main entrance and the exposed stone is a
+ // single 12 cm step lower. Measure both ends in the same local frame.
+ const wingX=67.55,wingY=25.5,wingZ=4.66,railX=66.67,radius=3.65,endY=28.91;
+ const joinY=wingY-Math.sqrt(radius**2-(wingX-railX)**2);
+ const wingBase=(x,u)=>x>66.75||u>28.995?wingZ:deck;
+ function supports(x,u,r){
+  if(u<21.9)return false;
+  // Four square red piers and an offset full-height round column at each end.
+  return (Math.abs(Math.abs(u-wingY)-2.63)<.33+r&&
+   (Math.abs(x-64.92)<.35+r||Math.abs(x-70.18)<.35+r))||
+   (x-70.13)**2+(u-wingY-.37)**2<(.575+r)**2
+ }
+ function insideRail(x,u,r){
+  if(x<=railX-r&&u<=endY-r)return true;
+  // Inset the circle by its apothem correction as well as the body radius.
+  return u>21.8&&(x-wingX)**2+(u-wingY)**2<=(radius-.032-r)**2
+ }
  function floor(x,y,h,plan=false){
-  if(x<33||x>68||y< -45.9||y> -14.9)return;
+  if(x<33||x>72||y< -67.1||y> -7.7)return;
   if(x>61.3&&x<66.85&&Math.abs(y-cy)<3.8&&h<1.2){
    const d=Math.abs(y-cy);
    if(x>=61.84&&x<=63.98&&d>1.53)return null;
@@ -64,12 +82,13 @@ const CampusGym=(()=>{
    if(x>=54.41&&x<=55.98&&y>=start-.4&&y<=-17.8)return ramp(y);
    if(y>=-42.58&&y<=start-.35&&x>=54.41&&x<=61.86)return deck;
    if(y>=start-.36&&y<start+.8&&x>=west+.35&&x<=m1-.35)return step(y,true);
-   if(x>61.86&&x<=66.23&&y>-44.63&&y< -30.09){
-    const d=Math.abs(y-porch);
+   if(x>61.86&&h<5.08){
+    const d=Math.abs(y-porch),u=Math.abs(y-cy);
     if(x<64.08&&d>half-.397)return null;
     if(!plan&&leaf(x,y,.385))return null;
     if(rehearsal&&rehearsalSpot(x,y))return null;
-    return deck
+    if(!insideRail(x,u,.44)||supports(x,u,.39))return null;
+    return wingBase(x,u)
    }
   }
   if(y>=start&&y<turn-.36&&x>=west+.35&&x<=east-.35){
@@ -87,16 +106,18 @@ const CampusGym=(()=>{
   if(y>-19.55&&y< -16.15&&pillars.some(X=>Math.abs(x-X)<.55)&&Math.abs(y+18.89)<.55)return null;
  }
  function occupied(x,y,z){
-  if(x<33||x>68||y<-45.9||y>-14.9||z>8.4)return;
+  if(x<33||x>72||y< -67.1||y> -7.7||z>8.4)return;
   if(x>61.4&&x<66.8&&Math.abs(y-cy)<1.94&&z<2.398)
    return z<.225||Math.abs(x-doorX)<.105&&Math.abs(y-cy)>gap*1.975-.055;
-  if(x>61.95&&x<66.83&&y>-45&&y< -29.7&&z>4.04&&z<7.07){
-   if(z<deck+.01)return true;
-   if(z<6.961&&x<64.6){if(leaf(x,y,.083))return true;if(Math.abs(y-porch)<half)return false}
-   if(x<63.54)return true;
-   if(x<63.70&&[-44.09,-39.63,-35.17,-30.71].some(p=>Math.abs(y-p)<.24))return true;
-   if(y<-44.9||y> -29.8||x>66.58)return z<5.86;
-   return false
+  if(x>61.95&&x<71.4&&z>4.04&&z<7.07){
+   const u=Math.abs(y-cy);
+   if(insideRail(x,u,-.147)){
+    if(z<wingBase(x,u)+.01)return true;
+    if(z<6.961&&x<64.6){if(leaf(x,y,.083))return true;if(Math.abs(y-porch)<half)return false}
+    if(x<63.54||supports(x,u,.04))return true;
+    if(x<63.70&&[-44.09,-39.63,-35.17,-30.71,-26.25].some(p=>Math.abs(y-p)<.24))return true;
+    return z<5.86&&!insideRail(x,u,.08)
+   }
   }
   if(x>=inner-.12&&x<=62.32&&y>=-43.16&&y< -19.95){
    if(x<54.09||y> -20.16&&z<4.4||y< -42.9&&(z>2.74||x<55.22||x>57.94))return true;
@@ -116,7 +137,10 @@ const CampusGym=(()=>{
   if(pillars.some(X=>Math.abs(x-X)<.18)&&Math.abs(y+18.89)<.18&&z<stand)return true
  }
  function label(x,y,h){
-  if(h>4.6&&x>=62&&x<=66.75&&y>=-45&&y<=-29.7)return x>63.49?(rehearsal?'体育馆飘台 · 街舞社':'体育馆 · 二楼飘台'):'第一体育馆 · 二楼门厅';
+  if(h>4.6&&h<5.08&&x>=62&&insideRail(x,Math.abs(y-cy),0)){
+   if(x<63.49)return '第一体育馆 · 二楼门厅';
+   return rehearsal&&y>=-44.64&&y< -30.08?'体育馆飘台 · 街舞社':'体育馆 · 二楼飘台'
+  }
   if(h>stand-.09&&x>=33.48&&x<62.3&&y> -19.43&&y< -16.33)return '第一体育馆 · 二楼看台';
   if(x>54&&x<62.3&&y> -43&&y< -19.43){
    if(h>4.6&&(y<start||x<west))return '第一体育馆 · 二楼门厅';
@@ -128,6 +152,19 @@ const CampusGym=(()=>{
  // Cut only the middle glazed bay. The original mesh contains three
  // independent wall skins, a grille, handles, and an opaque glass backing.
  function cut(buffer,tiles){
+  // Reuse the existing metalwork between the round bays. Crop all three
+  // full-length tubes and remove only their uprights inside the two bays.
+  // Mesh widths are fixed by SS16. These edits can only shrink tile bounds.
+  const raw=new Uint8Array(buffer),v=new Float32Array(buffer);
+  for(let i=925700;i<985830;i++){
+   const k=i*60,b=i*15;
+   if(raw[k+18]!==9||raw[k+15]!==183||raw[k+16]!==184||raw[k+17]!==175||
+      Math.abs(v[b]-railX)>.05||v[b+2]<4.77||v[b+2]>5.82)continue;
+   const a=v[b+1],d=v[b+6],e=v[b+11];
+   if(Math.max(a,d,e)-Math.min(a,d,e)>55){
+    for(const j of [b+1,b+6,b+11])v[j]=clamp(v[j],cy-joinY,cy+joinY)
+   }else if(Math.abs((a+d+e)/3-cy)>joinY)raw.fill(0,k,k+60)
+  }
   return [cutBay(buffer,tiles,false),cutBay(buffer,tiles,true)]
  }
  function cutBay(buffer,tiles,upper){
@@ -347,11 +384,36 @@ const CampusGym=(()=>{
   }
   slab(58.03,61.14,porch-.045,porch+.045,deck+.003,deck+.009,teal);
   tri([61.14,porch-.24,deck+.011],[61.6,porch,deck+.011],[61.14,porch+.24,deck+.011],teal);
-  for(const y of [-44.94,-29.79])rail(63.53,y,deck,66.63,y,deck);
-  // Tile joints and drainage strip stop inside the existing balustrade.
-  for(let j=0;j<17;j++)slab(63.43,66.59,-44.81+j*.90,-44.80+j*.90,deck,deck+.004,[194,191,177]);
-  for(const x of [64.4,65.35,66.3])slab(x,x+.011,-44.9,-29.84,deck,deck+.005,tile);
-  slab(66.439,66.497,-44.9,-29.84,deck,deck+.006,steel);
+  // Match the 15° facets of the original end slabs. A continuous rail
+  // follows the rim and meets the façade only at the actual drop.
+  const metal=[183,184,175];
+  for(const dir of [-1,1]){
+   const pts=[[railX,joinY]];
+   for(let j=-6;j<=7;j++){
+    const a=j*Math.PI/12;
+    pts.push([wingX+radius*Math.cos(a),wingY+radius*Math.sin(a)])
+   }
+   pts.push([wingX-Math.sqrt(radius**2-(endY-wingY)**2),endY],[63.32,endY]);
+   for(let j=1;j<pts.length;j++){
+    const [x,u]=pts[j-1],[X,U]=pts[j],y=cy+dir*u,Y=cy+dir*U;
+    const len=Math.hypot(X-x,Y-y),n=Math.ceil(len/.15);
+    for(let i=0;i<=n;i++){
+     if(i===n&&j<pts.length-1)continue;
+     const t=i/n,a=x+t*(X-x),b=y+t*(Y-y),r=i&&i<n?.012:.028;
+     slab(a-r,a+r,b-r,b+r,i&&i<n?deck+.11:wingZ-.012,deck+(i&&i<n?.84:.99),metal)
+    }
+    for(const [h,w] of [[.119,.019],[.841,.019],[.99,.037]]){
+     const dx=(Y-y)*w/len,dy=(x-X)*w/len,z=deck+h;
+     const corners=[[x+dx,y+dy],[X+dx,Y+dy],[X-dx,Y-dy],[x-dx,y-dy]];
+     const lo=corners.map(p=>[...p,z-w]),hi=corners.map(p=>[...p,z+w]);
+     quad(...hi,metal);quad(lo[3],lo[2],lo[1],lo[0],metal);
+     for(let a=0;a<4;a++){const b=(a+1)%4;quad(lo[a],lo[b],hi[b],hi[a],metal)}
+    }
+   }
+  }
+  for(let j=-32;j<=32;j++)slab(63.43,66.59,cy+j*.90,cy+j*.90+.01,deck,deck+.004,[194,191,177]);
+  for(const x of [64.4,65.35,66.3])slab(x,x+.011,cy-endY,cy+endY,deck,deck+.005,tile);
+  slab(66.439,66.497,cy-joinY,cy+joinY,deck,deck+.006,steel);
   return new Uint8Array(data,0,n*20)
  }
  // The two moving panels are separate from the fixed fanlight. A per-panel

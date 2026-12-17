@@ -1,4 +1,4 @@
-(()=>{
+CampusSession35.start(()=>{
 
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],cv=$('#view'),thumbs=["views/00.jpg?v=14","views/01.jpg?v=14","views/02.jpg?v=14","views/03.jpg?v=14","views/04.jpg?v=14","views/05.jpg?v=14","views/06.jpg?v=14","views/07.jpg?v=14","views/08.jpg?v=14","views/09.jpg?v=14","views/10.jpg?v=14","views/11.jpg?v=14","views/12.jpg?v=14","views/13.jpg?v=14","views/14.jpg?v=14","views/15.jpg?v=14","views/16.jpg?v=14","views/17.jpg?v=14","views/18.jpg?v=14","views/19.jpg?v=14","views/20.jpg?v=14","views/21.jpg?v=14","views/22.jpg?v=14","views/23.jpg?v=14","views/24.jpg?v=14","views/25.jpg?v=14","views/26.jpg?v=14","views/27.jpg?v=14","views/28.jpg?v=14","views/29.jpg?v=14","views/30.jpg?v=14","views/31.jpg?v=14","views/32.jpg?v=14","views/33.jpg?v=14","views/34.jpg?v=14","views/35.jpg?v=14","views/36.jpg?v=14","views/37.jpg?v=14","views/38.jpg?v=14","views/39.jpg?v=14","views/40.jpg?v=14","views/41.jpg?v=14","views/42.jpg?v=14","views/43.jpg?v=14","views/44.jpg?v=14","views/45.jpg?v=14","views/46.jpg?v=14","views/47.jpg?v=14","views/48.jpg?v=14","views/49.jpg?v=14","views/50.jpg?v=14","views/51.jpg?v=14","views/52.jpg?v=14","views/53.jpg?v=14","views/54.jpg?v=14","views/55.jpg?v=14","views/56.jpg?v=14","views/57.jpg?v=14","views/58.jpg?v=14","views/59.jpg?v=16","views/60.jpg?v=14","views/61.jpg?v=14","views/62.jpg?v=14","views/63.jpg?v=14","views/64.jpg?v=14","views/65.jpg?v=14","views/66.jpg?v=14","views/67.jpg?v=14","views/68.jpg?v=14","views/69.jpg?v=14","views/70.jpg?v=14","views/71.jpg?v=14","views/72.jpg?v=14","views/73.jpg?v=14","views/74.jpg?v=14","views/75.jpg?v=14","views/76.jpg?v=14","views/77.jpg?v=14","views/78.jpg?v=14","views/79.jpg?v=14","views/80.jpg?v=14","views/81.jpg?v=14","views/82.jpg?v=14","views/83.jpg?v=14","views/84.jpg?v=14","views/85.jpg?v=14","views/86.jpg?v=14","views/87.jpg?v=14","views/88.jpg?v=14","views/89.jpg?v=14","views/90.jpg?v=14","views/91.jpg?v=14","views/92.jpg?v=14","views/93.jpg?v=14","views/94.jpg?v=14","views/95.jpg?v=14","views/96.jpg?v=14","views/97.jpg?v=14","views/98.jpg?v=14","views/99.jpg?v=14","views/100.jpg?v=14","views/101.jpg?v=14","views/102.jpg?v=14","views/103.jpg?v=14","views/104.jpg?v=14","views/105.jpg?v=14","views/106.jpg?v=14","views/107.jpg?v=14","views/108.jpg?v=14","views/109.jpg?v=14","views/110.jpg?v=14","views/111.jpg?v=14","views/112.jpg?v=14","views/113.jpg?v=14","views/114.jpg?v=14","views/115.jpg?v=14","views/116.jpg?v=16","views/117.jpg?v=14","views/118.jpg?v=14","views/119.jpg?v=14","views/120.jpg?v=14","views/121.jpg?v=14","views/122.jpg?v=14","views/123.jpg?v=16","views/124.jpg?v=16","views/125.jpg?v=14","views/126.jpg?v=14","views/127.jpg?v=14","views/128.jpg?v=16","views/129.jpg?v=16","views/130.jpg?v=14","views/131.jpg?v=14","views/132.jpg?v=14","views/133.jpg?v=14","views/134.jpg?v=14","views/135.jpg?v=14"],meta=[["01", "1", 1, 0, 30576], ["02", "2", 2, 30576, 222225], ["03", "3", 3, 252801, 25980], ["04", "4", 4, 278781, 382035], ["05", "5", 5, 660816, 422994], ["06", "6", 6, 1083810, 991527], ["07", "7", 7, 2075337, 118137], ["08", "8", 8, 2193474, 167226], ["09", "9", 9, 2360700, 597810], ["10", "10", 10, 2958510, 657231], ["11", "11", 11, 3615741, 142809], ["12", "12", 12, 3758550, 141237], ["13", "13", 13, 3899787, 183861], ["14", "14", 14, 4083648, 1476], ["15", "15", 15, 4085124, 2313471]];
 const preset=[["全校鸟瞰", [421, 310, 425], [3, 45, 4], 29, 0], ["省实路正门", [209, 39.8, 3.12], [182, 33.2, 2.89], 21.8, 1], ["院士广场", [169, 39.9, 9.03], [95, 39.8, 1.72], 27, 2], ["教学楼群", [149, 76, 118], [100, -61, 3], 24, 3], ["田径场", [-7, 57, 96], [-94, 51, 2], 21, 4], ["万有楼", [100.5, -28.4, 6.84], [100.5, -53.8, 8.21], 13.7, 5], ["北向总平面", [0, 40, 780], [0, 40, 0], 35, 6], ["生活区", [275, 164, 124], [74, 141, 4], 28, 7], ["SSER 字牌", [104.36, 11.98, 2.2], [104.36, 22.94, 1.49], 34, 8], ["体育馆东面", [102, 54.4, 3.28], [64, 37, 7.71], 18.7, 9], ["体育馆西面", [-72, 21, 4], [-13, 37.35, 9.2], 29, 10], ["西看台与沙坑", [-52, 94, 29], [-126, 47, 4], 23, 11], ["南弯展品", [-84, 117, 9.15], [-112, 139.6, 2.12], 37, 12], ["梯口与连桥", [100.5, -36, 2.44], [100.5, -54, 5.64], 23, 13], ["喷泉旁半身像", [151.77, 60.68, 2.29], [146.77, 53.14, 1.96], 39, 14], ["球场低栏", [-39, 57, 2.3], [-15, 68, 1.98], 25, 15], ["教学楼北侧", [170, -177, 70], [153, -42, 10], 29, 16], ["天象馆", [199, -167, 44], [132, -114, 15], 27, 17], ["饭堂圆厅", [-22.86, 139.79, 2.12], [-39.85, 156.6, 7.22], 20.36, 18], ["书页雕塑", [100.2, -123.4, 3.1], [105.8, -133.6, 2.3], 37, 19], ["楼间连廊", [142, -36.81, 2.47], [134, -44, 4.14], 18, 20], ["篮球场", [-7, 102.7, 3.13], [20, 80, 5.56], 24, 21], ["看台前沙坑", [-104.2, 87.4, 10.99], [-120.7, 75.4, 1], 32, 22], ["南山楼", [221, -52, 19.3], [184, -40, 8.89], 31, 23], ["德政楼钟楼", [135.9, 19.41, 12.51], [121.14, -8.26, 18.4], 19.68, 24], ["异木棉", [170.27, 10.01, 2.42], [177.28, -11.31, 9.42], 20.77, 25], ["校徽与花树", [214.08, -10.27, 2.8], [120.54, -10.44, 27.45], 125, 26], ["教学区东侧", [245, -99, 50], [162, -40.49, 9.51], 37, 27], ["钟楼定位", [176, 78, 93], [132, -24, 11], 28.3, 28], ["钟楼背面", [157, -54, 36], [123, -16, 18.9], 29, 29], ["红砖校徽", [99.1, 2.2, 18.9], [120, -10.4, 26.46], 35, 30], ["万有楼台阶", [100.5, -37, 3.48], [100.5, -60.1, 5.63], 46, 31], ["综合楼南面", [83, -115, 6], [113, -138, 11], 21, 32], ["体育馆正门", [93.08, 37.4, 3.21], [64, 37.4, 7.71], 14.5, 33], ["院士广场花园", [205, 40, 83], [113, 40, 2], 30, 34], ["锦鲤池与小桥", [174.15, -42.03, 14.94], [158.51, -39.78, 0.64], 18.16, 35], ["桥上看庭院", [162.66, -40.04, 2.03], [145, -40.75, 3.86], 18, 36], ["弧楼内园", [129, -73, 34], [160, -79, 0], 26, 37], ["黑天鹅一家", [-13.834, -69.986, 1.344], [-16.483, -71.841, 0.692], 20.434, 38], ["北弯与后门", [40.61, -43.212, 94.7], [-43.11, -69.373, 1.11], 31.82, 39], ["爱因斯坦与孔子", [85.38, 37.4, 3.38], [76.97, 37.4, 1.95], 14.26, 40], ["树荫与环池", [126, 39.9, 2.15], [104.36, 40, 3.53], 26, 41], ["亭桥俯瞰", [-8.94, -65.617, 15.404], [-19.4, -72.617, 1.467], 23.138, 42], ["从正门看全校", [469, 46, 279], [0, 43, 1], 36.5, 43], ["黑天鹅池与亭子", [-13.453, -70.986, 2.712], [-19.784, -73.462, 2.17], 17.803, 44], ["主席台", [-47.65, 38.91, 3.13], [-14.8, 37.44, 6.04], 23, 45], ["主席台挑檐", [-34.6, 21.38, 3.36], [-14, 36.15, 10.42], 26, 46], ["恒学楼楼梯", [155.53, -39.09, 12.15], [141.59, -46.78, 11.31], 14.81, 47], ["连廊看楼梯", [161.5, -42.92, 13.05], [135, -40.12, 11.42], 23.72, 48], ["德政楼前路", [166.1, 14.37, 42.44], [98.7, 4.8, 0], 27.27, 49], ["跑道交界", [-45, 10.8, 42.97], [-22.17, 4.3, 0], 26.59, 50], ["字牌位置", [148.8, 43.9, 24.9], [103.6, 34.39, 0.9], 26.5, 51], ["草坪近照", [100.8, 15.82, 1.39], [104.36, 22.82, 1.42], 39, 52], ["登字石与环池", [118.86, 39.88, 2.83], [104.36, 40, 2.57], 19.33, 53], ["登字石近景", [112.58, 39.36, 2.35], [104.49, 40, 2.86], 26.48, 54], ["睡莲与池岸", [111.286, 33.94, 1.546], [108.49, 34.91, 0.535], 22.78, 55], ["字牌看景石", [104.36, 7.24, 3.08], [104.36, 33.12, 1.925], 36.53, 56], ["两楼之间", [155.8, -41.36, 54], [155.28, -36.52, 0], 23.1, 57], ["池边望亭", [-13.99, -72.206, 1.638], [-19.92, -74.112, 1.651], 18.972, 58], ["宿舍楼中庭", [111.73, 96.491, 1.895], [128.27, 97.313, 5.535], 15.711, 59], ["尔雅楼入口", [124.13, 69.16, 1.62], [124.05, 79.15, 2.165], 29.14, 60], ["宿舍外廊", [135.62, 69.41, 2.135], [118.38, 76.532, 3.245], 23.16, 61], ["商店与浣衣坊", [181.07, 119.61, 48.604], [128.62, 120.413, 2.763], 29.478, 62], ["饭堂入口", [-29.96, 146.55, 2.03], [-39.85, 156.6, 2.765], 23.3, 63], ["敬业楼高空连廊", [-24.76, 138.28, 3.06], [-23.73, 160.91, 6.228], 16.62, 64], ["饭堂西侧外梯", [-49.26, 144.735, 2.014], [-53.468, 153.673, 2.805], 19.267, 65], ["乐学楼牌匾", [148.46, -0.99, 2.457], [151.45, -12.21, 3.885], 22.29, 66], ["乐学楼架空层", [151.366, -6.385, 1.83], [153.74, -21.9, 1.999], 17.1, 67], ["架空层看办公室", [153.01, -21.578, 1.89], [165.304, -22.36, 1.789], 15.77, 68], ["爱因斯坦像", [81.884, 43.32, 1.762], [77.67, 44.06, 1.688], 30.76, 69], ["孔子像", [81.833, 30.798, 1.731], [77.67, 30.74, 1.675], 30.764, 70], ["从登字石看两像", [91.335, 38.1, 3.642], [77.67, 37.4, 1.806], 24.38, 71], ["敬业楼与饭堂", [-10.514, 103.304, 39.4], [-28.45, 156.812, 5.667], 25.67, 72], ["宿舍天井俯瞰", [154.192, 87.549, 44.32], [126.927, 97.44, 6.31], 26.02, 73], ["中庭花池", [128.776, 95.145, 1.683], [117.15, 98.239, 4.389], 17.63, 74], ["罗马广场", [102.337, -64.215, 12.289], [102.25, -83.392, 6.341], 16.044, 75], ["弧形看台", [112.371, -68.816, 9.325], [95.139, -87.163, 6.262], 20.43, 76], ["格致楼", [85.518, -74.531, 10.298], [73.098, -89.94, 10.384], 21.985, 77], ["格致楼牌匾", [79.195, -76.62, 11.717], [70.851, -87.013, 11.363], 39.592, 78], ["花廊与梯口", [78.396, -77.953, 2.139], [75.491, -88.277, 3.897], 17.291, 79], ["万有楼牌匾", [95.688, -42.292, 5.768], [100.43, -55.961, 7.931], 33.81, 80], ["万有楼入口", [89.213, -31.098, 3.534], [99.111, -52.576, 5.369], 21.608, 81], ["升旗台与校旗", [-31.186, -9.553, 3.557], [-13.746, -17.195, 9.556], 17.102, 82], ["旗杆与博学楼", [-27.62, -14.937, 1.98], [4.528, -16.937, 9.301], 24.313, 83], ["承运坛俯瞰", [97.798, -75.532, 64.342], [103.735, -81.137, 1.274], 29.92, 84], ["万有楼正面", [100.5, -32.85, 7.48], [100.5, -52.35, 6.343], 20.41, 85], ["馆内看台", [25.8, 40.22, 3.171], [25.8, 11.73, 7.335], 23.432, 86], ["荣誉柜", [24.885, 20.684, 2.079], [24.885, 15.957, 2.112], 25.668, 87], ["体育馆金字", [82.339, 36.717, 5.638], [63.99, 37.4, 6.952], 39.672, 88], ["中圈看体育馆", [33.183, 119.545, 1.835], [33.19, 68.61, 2.733], 12.675, 89], ["SSER 中圈", [33.17, 120.77, 5.305], [33.17, 117.015, 0.174], 31.389, 90], ["万有楼两侧入口", [100.55, -30.892, 2.21], [100.426, -48.331, 3.52], 15.84, 91], ["馆内校训", [25.8, 29.29, 7.239], [25.8, 10.332, 10.527], 32.338, 92], ["冠军林", [1.671, -3.328, 33.67], [-11.364, -34.513, 1.627], 22.434, 93], ["异木棉旁入口", [171.017, -4.098, 1.879], [174.839, -12.466, 2.236], 25.672, 94], ["花树与校训墙", [167.391, -2.137, 2.053], [175.78, -12.596, 3.394], 23.521, 95], ["南山楼临街面", [215.66, -48.526, 12.727], [186.842, -40.791, 8.321], 31.427, 96], ["格致书屋所在层", [205.471, -40.735, 4.421], [187.663, -40.446, 2.609], 26.863, 97], ["南山楼凹廊", [197.351, -36.313, 7.963], [187.602, -33.917, 6.799], 30.779, 98], ["南山楼与两翼", [228.297, -81.535, 39.943], [179.191, -39.897, 11.526], 33.932, 99], ["一楼楼梯口", [174.626, -14.657, 2.115], [180.374, -15.527, 2.382], 19.471, 100], ["二楼楼梯口", [174.378, -15.15, 5.484], [180.099, -15.593, 5.093], 19.643, 101], ["三楼楼梯口", [174.342, -16.25, 9.508], [180.345, -15.162, 8.966], 18.97, 102], ["四楼楼梯口", [174.782, -14.896, 13.252], [180.688, -16.197, 12.968], 18.913, 103], ["五楼楼梯口", [177.277, -16.793, 17.168], [181.632, -16.559, 14.322], 19.381, 104], ["楼梯转角", [184.219, -15.36, 4.026], [177.921, -15.575, 3.125], 19.833, 105], ["楼梯看外廊", [177.168, -15.416, 5.536], [167.494, -13.859, 5.431], 22.8, 106], ["台阶看楼梯", [172.838, -12.712, 2.028], [177.874, -15.568, 2.154], 18.481, 107], ["后门全景", [39.47, -80.902, 90.33], [-37.42, -80.78, 0.79], 34.811, 108], ["后门与两侧低楼", [-41.725, -73.314, 15.512], [-62.63, -99.773, 2.436], 25.34, 109], ["池边看后门", [-17.628, -56.969, 18.94], [-41.634, -85.132, 1.81], 24.281, 110], ["网球场与池塘", [-3.94, -53.41, 30.79], [-22.172, -91.728, 1.41], 28.233, 111], ["北弯健身区", [-35.722, -37.47, 19.37], [-63.071, -42.89, 1.47], 21.663, 112], ["单杠与双杠", [-69.466, -33.719, 2.125], [-73.716, -44.637, 1.48], 18.91, 113], ["省实路围墙", [183.7, -9.465, 2.134], [193.62, -15.888, 1.47], 25.135, 114], ["龙溪大道一侧", [-70.63, -112.43, 4.24], [-87.752, -86.788, 1.72], 28.412, 115], ["浣衣坊位置", [162.42, 129.438, 13.143], [134.63, 122.301, 2.237], 25.431, 116], ["体育馆侧立面", [28.42, 107.228, 6.479], [28.324, 67.43, 10.463], 15.412, 117], ["体育馆挑檐", [33.38, 93.516, 2.071], [60.645, 66.795, 14.833], 21.456, 118], ["体育馆屋面", [99.33, 110.475, 62.445], [29.639, 37.914, 11.812], 29.873, 119], ["我的理想大学", [14.126, -6.916, 2.699], [14.245, -12.137, 2.659], 22.341, 120], ["博学楼一楼", [21.946, -3.214, 3.34], [15.375, -12.235, 3.52], 24.678, 121], ["敬业楼标语", [3.167, 106.48, 12.189], [4.27, 141.934, 15.338], 25.287, 122], ["上桥入亭", [-19.4, -62.743, 1.86], [-19.4, -73.126, 2.117], 22.321, 123], ["亭中看池", [-19.895, -74.289, 2.633], [-14.19, -72.144, 1.126], 15.624, 124], ["省实校旗", [-18.437, -13.246, 17.44], [-13.494, -15.864, 17.27], 36.062, 125], ["饭堂东侧外梯", [-24.279, 148.264, 2.106], [-30.636, 155.433, 2.849], 20.141, 126], ["外梯中段", [-30.216, 155.146, 3.783], [-30.216, 159.921, 5.421], 17.083, 127], ["商店雨棚", [63.4, 117.71, 7.72], [80.5, 122.301, 2.83], 19.72, 128], ["沿雨棚看商店", [66.983, 122.301, 1.862], [92.231, 122.301, 1.894], 18.434, 129], ["林荫路与球场", [63.918, 122.308, 2.11], [63.926, 83.21, 4.737], 21.973, 130], ["生活区俯瞰", [65.884, 120.441, 73.412], [108.881, 121.667, 3.822], 31.41, 131], ["第二体育馆右侧", [-119.33, -23.583, 8.436], [-136.395, -8.5, 5.04], 24.2, 132], ["上二楼", [-124.786, -11.855, 1.844], [-136.12, -11.855, 4.287], 17.2, 133], ["沿楼侧看棚", [-166.66, -19.57, 3.49], [-144.323, -10.289, 5.037], 18.61, 134], ["二楼入口", [-139.94, -12.553, 6.261], [-139.91, -5.44, 5.901], 17.43, 135], ["第二体育馆 · 八片羽毛球场", [-137.75, -5.27, 10.16], [-149.3, 10.42, 4.99], 16.3, 136], ["第二体育馆 · 篮球场", [-159.55, 58.08, 7.11], [-148.58, 72.66, 6.22], 17.65, 137], ["球场边的石凳", [61.25, 82.52, 1.214], [59.578, 78.416, 1.122], 17.7, 138], ["乐学楼 · 西侧楼梯", [146.16, 1.413, 1.956], [146.255, -11.48, 5.775], 17.929, 139], ["天鹅池 · 木舍与网球场", [-18.043, -77.221, 2.323], [-22.54, -76.743, 1.445], 16.58, 140], ["天鹅池与双网球场", [-9.19, -66.45, 40.12], [-24.902, -87.39, 1.62], 22.55, 141]];
@@ -183,6 +183,8 @@ function request(){if(!frame)frame=requestAnimationFrame(t=>{try{draw(t)}catch(e
 const stairZ=[.65,3.95,7.84,11.73,15.62],eyeHeight=1.56;
 const doorGap21=[0,0];
 let patrol34=null,night34=null,watching34=false,profile33=null,jianzi33=null,trying33=false,turn33=0,previewYaw33=0;
+const dorm35=typeof CampusDorm==='undefined'?null:CampusDorm;
+let social35=null,evening35=null,encounter35=null;
 const gym33=typeof CampusGym==='undefined'?null:CampusGym;
 const inLexue=i=>[25,94,95].includes(i)||(i>=100&&i<=107);
 const stairStart=177.898,stairEnd=181.856;
@@ -335,7 +337,7 @@ function open12(x,y,z){
  if(height12(x,y,false)>z+.3)return 0;
  return trees&&height12(x,y)>z+.43?.32:1
 }
-function weatherAdvance12(seconds){
+function weatherAdvance12(seconds,minutes=seconds){
  const s=wx12,day=1-night9,level=[.46,1,1.83][s.level],r=atmosphere.rain*level,n=atmosphere.snow*level;
  const heat=(1-atmosphere.snow)*(.04+(.19+.79*day)*atmosphere.sun+.84*atmosphere.rain);
  s.clock+=seconds;
@@ -346,7 +348,7 @@ function weatherAdvance12(seconds){
  s.rain=mix(s.rain,r,1-Math.exp(-seconds*(r?4.8:2.1)));
  s.flakes=mix(s.flakes,n,1-Math.exp(-seconds*(n?3.9:1.64)));
  if(!r&&s.rain<.008)s.rain=0;if(!n&&s.flakes<.008)s.flakes=0;
- if(!school.locked||school.to!==null)CampusTime.advance(s,school.minute-seconds,school.minute,env.season);
+ if(!school.locked||school.to!==null)CampusTime.advance(s,school.minute-minutes,school.minute,env.season);
  if(mode==='walk'&&walker){
   const k=open12(walker[0],walker[1],walker[2]-.11);s.indoors=k===0;
   const hasCover=canopyBear12&&r&&k>.1;
@@ -408,9 +410,16 @@ function stepClock20(dt){
    indicate9(time9()+'　'+weatherName[env.weather])
   }
  }else{
-  const prior=atmosphere.id;
-  if(!school.locked)school.minute+=dt;
-  sample20();night9=clamp((Math.abs(12-env.hour)-5.4)*.82,0,1);weatherAdvance12(dt);
+  const prior=atmosphere.id,from=school.minute;
+  if(!school.locked){
+   // From 22:00 until 22:30 one school minute lasts seven seconds. A
+   // frame straddling either bell spends only its overlap at this rate.
+   const m=CampusTime.wrap(from,1440),before=Math.max(0,1320-m);
+   const slow=Math.min(Math.max(0,dt-before),Math.max(0,1350-Math.max(m,1320))*7);
+   school.minute+=dt-slow+slow/7;
+   if(slow&&Math.abs(school.minute-Math.round(school.minute))<1e-9)school.minute=Math.round(school.minute)
+  }
+  sample20();night9=clamp((Math.abs(12-env.hour)-5.4)*.82,0,1);weatherAdvance12(dt,school.minute-from);
   if(prior!==atmosphere.id&&mode==='walk'&&active11<0&&pop9.hidden){
    const roof=wx12.indoors?' · 当前位置有遮挡':'';
    if(env.weather===2||env.weather===4)indicate9((env.weather===2?'开始下雨了':'开始飘雪了')+roof);
@@ -528,10 +537,11 @@ function climate(){
 }
 function ci(x,y){return Math.floor(x*6+1536)+Math.floor(y*6+1536)*N9}
 function occupied(x,y,z){
+ if(dorm35&&x>=69&&x<=155&&y> -164&&y< -74){const v=dorm35.occupied?.(x,y,z);if(v!==undefined)return v}
  if(typeof makeJianzi!=='undefined'&&x>=147&&x<=156.6&&y>=10.6&&y<=17.9){
   const wall=makeJianzi.occupied(x,y,z);if(wall!==undefined)return wall
  }
- if(gym33&&x>=33&&x<=67&&y< -14.9&&y> -45.9){
+ if(gym33&&x>=33&&x<=77&&y< -5&&y> -70){
   const solid=gym33.occupied(x,y,z);if(solid!==undefined)return solid
  }
  if(z>4.105&&z<7.5&&x>152.66&&x<162.14&&y>15.1&&y<27.55&&typeof lunch21!=='undefined'&&lunch21.classOn){
@@ -788,6 +798,7 @@ function guide19(points){
 }
 
 function allowed9(x,y,old,planning=false,friendStep=false){
+ if(dorm35&&x>=69&&x<=155&&y> -164&&y< -74){const v=dorm35.floor?.(x,y,old,planning);if(v!==undefined)return v}
  if(typeof makeJianzi!=='undefined'&&x>=147&&x<=156.6&&y>=10.6&&y<=17.9){
   const open=makeJianzi.floor(x,y,old);if(open!==undefined)return open
  }
@@ -819,7 +830,7 @@ function allowed9(x,y,old,planning=false,friendStep=false){
   const grade=LunchCourse.floor(x,y,old,doorGap21);
   if(grade!==undefined)return grade
  }
- if(gym33&&x>=33&&x<=67&&y< -14.9&&y> -45.9){
+ if(gym33&&x>=33&&x<=77&&y< -5&&y> -70){
   const h=gym33.floor(x,y,old,planning);if(h!==undefined)return h
  }
  const extra=surfaces19(x,y,old);
@@ -952,6 +963,7 @@ function move(dx,dy,airborne=false){
  return d
 }
 function thirdEye(){
+ if(photoMode&&typeof pairActive35==='function'&&pairActive35())return pairCamera35();
  if(watching34&&!trying33&&!photoMode){
   // An optional view across the railing. Only the lens changes, not the walker.
   eye=[69.36,-37.92,8.28];
@@ -1076,6 +1088,7 @@ function thirdEye(){
  if(lookAt)fac=lookAt===2?Math.min(iw*4.44,ih*3.95):Math.min(iw*1.63,ih*1.145)
 }
 function tick9(dt){
+ if(dorm35)dorm35.tick?.(dt,[walker[0],walker[1],walker[2]-eyeHeight],!!route9.length,school.minute,evening35?.doorTraffic||[]);
  if(gym33)gym33.tick(dt,walker[0],walker[1],walker[2]-eyeHeight,!!route9.length);
  const k=n=>keys.has(n)?1:0;
  let x=k('d')-k('a')+stick[0],y=k('w')-k('s')+stick[1],norm=Math.max(1,hyp(x,y));
@@ -1101,7 +1114,7 @@ function tick9(dt){
     const remaining=hyp(tx-walker[0],ty-walker[1]);
     route9.stalled=remaining>=length-.0001?(route9.stalled||0)+dt:0
    }
-   if(d<.001&&dt>.005||route9.stalled>.48){route9=[];indicate9('前方有遮挡，请调整位置。')}
+   if((d<.001&&dt>.005||route9.stalled>.48)&&!dorm35?.opening?.(walker[0],walker[1],walker[2]-eyeHeight)){route9=[];indicate9('前方有遮挡，请调整位置。')}
   }
  }else d=(x||y)?move(x/norm*dt*rate*traction,y/norm*dt*rate*traction):0;
  speed=mix(speed,d>0?(dash?1.34:1):0,Math.min(1,dt*15));
@@ -1179,7 +1192,18 @@ function spot9(x,y,z,rx,ry,col,steps=20){
  let old=[x+rx,y,z];for(let i=1;i<=steps;i++){let a=i*TAU/steps,b=[x+rx*cos(a),y+ry*sin(a),z];face9([x,y,z],old,b,col);old=b}
 }
 function lamplight16(x,y,z){
- if(night9<.01||z>3)return 0;
+ if(night9<.01)return 0;
+ // The new lamps cover all six gallery levels, including the return stairs.
+ // Keep the open courts and the street under their original night lighting.
+ if(x>70&&x<154&&y< -78&&y> -162&&typeof dorm35!=='undefined'&&dorm35){
+  for(const b of dorm35.blocks)for(const r of b.cuts){
+   if(x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1&&z<r.z1){
+    const u=r.x1-r.x0>r.y1-r.y0?x-r.x0:y-r.y0;
+    return (.255+.13*Math.sin(u*.58)**2)*night9
+   }
+  }
+ }
+ if(z>3)return 0;
  let light=0;
  if(x>66&&x<96&&Math.abs(y+122.301)<3){
   const d=x-69.666-3.406*clamp(Math.round((x-69.666)/3.406),0,7);
@@ -2053,7 +2077,24 @@ function dynamics9(){
  if(mode==='walk'&&atSpot==='class'){
   if(projection9)projectSlide9()
  }else{water9(0);water9(1);waterMan9();elevator9()}
- shelter12();player9();lunch21.draw();jianzi33?.draw();friendsDraw11();snowFriend12();
+ shelter12();
+ if(pairActive35()){
+  // Diffused camera fill applies only to the two subjects at night.
+  const oldTint=warm9,oldSun=sun9;
+  warm9=warm9.map((c,i)=>mix(c,[.96,.938,.946][i],.9*night9));
+  sun9=Math.max(sun9,.62*night9);
+  try{player9();drawPair35()}finally{warm9=oldTint;sun9=oldSun}
+ }else player9();
+ lunch21.draw();jianzi33?.draw();
+ if(!pairActive35())friendsDraw11();
+ if(mode==='walk'&&!lunch21.active&&!jianzi33?.active&&!group11&&!trying33&&!pairActive35())evening35?.draw({
+  camera:eye,player:walker,inside:inView9,person:lunch21.person,parasol:parasol12,
+  slow:load20.avg>105,get space(){return stream9.length-offset9}
+ });
+ snowFriend12();
+ if(dorm35)for(const b of dorm35.blocks){
+  if(inView9(b.entry.x,b.entry.y-1.82,1.5,5.1))CampusResidence.draw(b,face9,lightColor9)
+ }
  if(inView9(63.63,-37.4,1.33,4.3))gym33.draw(face9,lightColor9);
  if(inView9(63.2,-32.94,5.88,2.48))gym33.drawUpper(face9,lightColor9);
  if(gym33.rehearsal&&inView9(64.7,-38.59,5.8,5.58))CampusDance.draw({
@@ -2071,9 +2112,21 @@ function dynamics9(){
 
 let delta9=.016,actorBuffer,actorArray,actorProgram,skyProgram;
 let batches20;
-let gymCount33=0;
+let gymCount33=0,dormRanges35=[];
 function drawParts(nums,isShadow=false,fast=false){
- if(gymCount33&&(isShadow||mode==='plan'||inView9(50,-30,3,25)))gl.drawArrays(gl.TRIANGLES,total,gymCount33);
+ if(gymCount33&&(isShadow||mode==='plan'||inView9(52,-37.4,3.8,36.5)))gl.drawArrays(gl.TRIANGLES,total,gymCount33);
+ // Separate append-only ranges preserve the SS16 tile offsets and tree
+ // toggle. Draw adjacent visible storeys together, including shadow passes.
+ let dormStart=-1,dormCount=0;
+ for(const r of dormRanges35){
+  if(!isShadow&&mode!=='plan'&&!inView9(r.x,r.y,r.z,r.r))continue;
+  if(dormStart+dormCount!==r.first){
+   if(dormCount)gl.drawArrays(gl.TRIANGLES,dormStart,dormCount);
+   dormStart=r.first;dormCount=0
+  }
+  dormCount+=r.count
+ }
+ if(dormCount)gl.drawArrays(gl.TRIANGLES,dormStart,dormCount);
  if(isShadow||mode==='plan'||(mode!=='walk'&&distance>260)){
   if(annex)gl.drawArrays(gl.TRIANGLES,0,nums);
   else{gl.drawArrays(gl.TRIANGLES,0,start11);gl.drawArrays(gl.TRIANGLES,end11,nums-end11)}return;
@@ -2214,13 +2267,18 @@ function animate9(now){
  const elapsed=Math.max(0,(now-last)/1000);
  let dt=delta9=Math.min(.245,elapsed);last=now;
  if(!ready)return;
+ if(encounter35?.open||social35?.visible){wx12.next=now;return}
  const skipping34=school.to!==null;
  gameTime+=dt;weatherTick12(now);if(!document.hidden)advanceLift13(elapsed>=1.95?dt:Math.min(.95,elapsed));
  if(ride26){night34?.reset();return scheduleRide26()}
  if(keeper34&&!document.hidden&&!school.menu&&school.to===null&&!photoMode&&!profile33?.visible)
   keeper34.step(dt,env.weather===2||wx12.rain>.14,mode==='walk'?walker:null,assist9>gameTime,school.minute);
  if(mode==='walk'&&!group11&&!photoMode&&!school.menu&&school.to===null&&!document.hidden&&!profile33?.visible){
-  if(!lunch21.active&&!jianzi33?.active)CampusFriends.step(locals11,dt,env.weather===2||env.weather===4||wx12.rain>.14,[walker[0],walker[1],walker[2]-eyeHeight],active11,allowed9,height12,school.minute);
+  if(!lunch21.active&&!jianzi33?.active){
+   const wet=env.weather===2||env.weather===4||wx12.rain>.14,foot=[walker[0],walker[1],walker[2]-eyeHeight];
+   CampusFriends.step(locals11,dt,wet,foot,active11,allowed9,height12,school.minute);
+   evening35?.step(dt,school.minute,allowed9,foot,wet)
+  }
   jianzi33?.step(dt);
   if(!jianzi33?.active){
   // A delayed race frame is split into short steps to avoid crossing closed
@@ -2234,6 +2292,10 @@ function animate9(now){
   wx12.indoors=open12(walker[0],walker[1],walker[2]-.11)===0
  }
  updateNight34(dt,skipping34);
+ if(encounter35){
+  const can=mode==='walk'&&walker&&!document.hidden&&!skipping34&&!photoMode&&!school.menu&&!profile33.visible&&!lunch21.active&&!jianzi33.active&&active11<0&&pop9.hidden&&!ride26&&!reunion14.locked()&&!route9.length&&!lookAt&&proof18.open===false;
+  encounter35.step(can?[walker[0],walker[1],walker[2]-eyeHeight]:null,school.minute,dt,!!can)
+ }
  const live=school.to!==null||mode==='walk'||[4,35,38,42,44,58,120,121,123,124,140,141].includes(sel)||weatherLive12();
  if(!school.menu&&!document.hidden&&(!photoMode||tray18.hidden)&&(live||trip13||armTime>gameTime)){
   clearTimeout(fxScheduled);
@@ -2268,7 +2330,7 @@ const icon9=n=>'<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" 
 all('[data-icon]').forEach(el=>el.innerHTML=icon9(el.dataset.icon));
 const fx=$('#fx9'),fxc=fx.getContext('2d'),pop9=$('#pop9'),mini9=$('#map9 canvas'),map9=new Image();map9.src='plan.webp?v=14';
 let localBook=[],scene9='',photoMode=false,snap9=false,audio9,ambience9,noise9,voice9=false,runClock9=0,call9=0;
-try{localBook=JSON.parse(localStorage.getItem('real20.ss9-stamps')||'[]')}catch{}
+try{localBook=JSON.parse(CampusSession35.storage.getItem('real20.ss9-stamps')||'[]')}catch{}
 const tasks9=[['pond','亭边相会','走到池中亭'],['fish','锦鲤来信','在小桥边喂鱼'],['field','雨过天晴','帮爷爷浇水'],['flower','花下留影','在异木棉旁拍照'],['court','球场问好','在篮球场挥手'],['shop','沿廊而行','走到商店门口']];
 function indicate9(text,seconds=2.8){
  const b=$('#notice9');b.textContent=text;b.hidden=false;clearTimeout(messageT);messageT=setTimeout(()=>b.hidden=true,seconds*1000)
@@ -2404,6 +2466,8 @@ function updateGame(){
  if(near9(94.55,-122.3)<2.84)stamp9('shop');
  walkingTower=x>163.63&&x<185.7&&y>10.69&&y<18.72;
  if(walkingTower)label='乐学楼 · '+(1+stairZ.reduce((a,b,i)=>Math.abs(b+eyeHeight-z)<Math.abs(stairZ[a]+eyeHeight-z)?i:a,0))+' 楼';
+ const dormLabel=dorm35?.label?.(x,y,z-eyeHeight);
+ if(dormLabel){place='dorm';label=dormLabel}
  const gymLabel=gym33?.label(x,y,z-eyeHeight);
  if(gymLabel){place='festival';label=gymLabel}
  if(lookAt){place='bear';label='木棉仔 · 省实校服'}
@@ -2429,12 +2493,13 @@ function updateGame(){
 
  const dance34=gym33?.rehearsal&&x>=64.08&&x<=66.25&&y>=-44.64&&y< -30.08&&Math.abs(z-eyeHeight-4.78)<.18;
  if(!dance34)watching34=false;
- let kind=route9.length?'stop':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
+ const dormAction=dorm35?.action?.(x,y,z-eyeHeight);
+ let kind=route9.length?'stop':dormAction?'door35':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
  const second=!!(choice19?.down&&(kind==='climb'||kind==='upgym'));
  if($('#down19').hidden===second)$('#down19').hidden=!second;
- if(kind!==actType||kind==='climb'&&$('#act9 strong').textContent!==choice19.verb){
+ if(kind!==actType||kind==='door35'&&$('#act9 strong').textContent!==dormAction||kind==='climb'&&$('#act9 strong').textContent!==choice19.verb){
   $('#act9').toggleAttribute?.('data-kick',kind==='kick33');
-  $('#act9 strong').textContent=({dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
+  $('#act9 strong').textContent=({door35:dormAction,dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
  }
  if(route9.length&&route9.info20){
   let u=x,v=y,h=z-eyeHeight,d=0;for(const [a,b,c=h] of route9){d+=hyp(u-a,v-b,h-c);u=a;v=b;h=c}
@@ -2468,6 +2533,11 @@ function action9(){
  if(mode!=='walk')return;
  hidePop();
  if(actType==='stop'){route9=[];updateGame()}
+ else if(actType==='door35'){
+  const text=dorm35.use(walker[0],walker[1],walker[2]-eyeHeight);
+  if(text)indicate9(text,2.6);
+  tone9(825,.12);updateGame();request()
+ }
  else if(actType==='kick33'){
   jianzi33.start()
  }
@@ -2582,6 +2652,68 @@ function photoTools22(){
  $('#raise22').setAttribute('aria-pressed','false');raised22=false;
  photoBlocked22=false;$('#photoNote18').hidden=true;shutter18.disabled=false
 }
+// A paired portrait is local to the camera session. It never overwrites the
+// partner's walking state, the current floor, or a seven-person reunion.
+let inviteAngle35=false;
+const pairPhoto35=typeof CampusPair==='undefined'?null:CampusPair.attach(
+ $('#photo9'),()=>profile33?.read('social'),on=>{
+  if(!photoMode||mode!=='walk'||group11||proof18.open||snap9)return false;
+  trayOpen18(false);
+  if(!portrait20){portrait20=true;photoTools22()}
+  if(on){
+   facing18=true;tilt=.068;inviteAngle35=true
+  }
+  poseBtn18.hidden=false;$('#flip22').hidden=on||!!lookAt;
+  $('#turn18 span').textContent=on||lookAt?'转身':'风景';
+  photoBlocked22=false;$('#photoNote18').hidden=true;shutter18.disabled=false;
+  wallDist=camDist;request()
+ }
+);
+function pairActive35(){
+ return photoMode&&portrait20&&!group11&&mode==='walk'&&!!pairPhoto35?.active
+}
+function pairBlock35(message){
+ photoBlocked22=true;snap9=false;shutter18.disabled=true;
+ const note=$('#photoNote18');note.textContent=message;note.hidden=false
+}
+function pairCamera35(){
+ const compose=(a,pitch)=>pairPhoto35.compose({
+  foot:[walker[0],walker[1],walker[2]-eyeHeight],w:iw,h:ih,
+  yaw:a,tilt:pitch,limit:camDist,allowed:allowed9,occupied,front:facing18,
+  wide:photoFit22>=0||[1,3,6,7,8,9,11].includes(choice18),time:gameTime,snap:snap9
+ });
+ let view=compose(yaw,tilt);
+ if(inviteAngle35){
+  inviteAngle35=false;
+  // Beside a wall the first invitation may require a lens on the other
+  // side. Subsequent camera drags always respect the user's direction.
+  if(!view){
+   const nearby=[.58,-.58,1.12,-1.12,1.59,-1.59,2.28,-2.28,pi];
+   const raised=Array.from({length:24},(_,i)=>i*pi/12);
+   search:for(const [pitch,angles] of [[tilt,nearby],[.45,raised]])for(const da of angles){
+    view=compose(yaw+da,pitch);
+    if(!view)continue;
+    yaw+=da;tilt=pitch;
+    R=[cos(yaw),sin(yaw),0];
+    F=[-sin(yaw)*cos(tilt),cos(yaw)*cos(tilt),-sin(tilt)];
+    U=[-sin(yaw)*sin(tilt),cos(yaw)*sin(tilt),cos(tilt)];break search
+   }
+  }
+ }
+ if(!view){
+  eye=walker.slice();wallDist=.08;fac=Math.min(iw*.85,ih*.803);
+  pairBlock35('附近有遮挡，请转动镜头或换个站位');return
+ }
+ if(photoBlocked22){photoBlocked22=false;shutter18.disabled=false;$('#photoNote18').hidden=true}
+ eye=view.eye;wallDist=view.distance;fac=view.fac
+}
+function drawPair35(){
+ if(!pairActive35()||!pairPhoto35.actor)return;
+ const before=offset9;
+ CampusCrush.draw({actor:pairPhoto35.actor,time:gameTime,put:put9,light:lightColor9,inside:inView9,
+  shadow:contact22,camera:eye,portrait:true,space:stream9.length-offset9,table:partTable,data:partsData});
+ if(offset9===before)pairBlock35('暂时无法合照，拖动画面换个角度')
+}
 function photo9(){
  watching34=false;
  if(!ready||ride26||photoMode||proof18.open)return;
@@ -2589,9 +2721,11 @@ function photo9(){
  document.body.classList.add('camera9');$('#photo9').hidden=false;$('#photoNote18').hidden=true;
  portrait20=group11||!!lookAt;poseBtn18.hidden=!portrait20;$('#turn18 span').textContent=mode==='walk'?((group11||lookAt)?'转身':portrait20?'风景':'自拍'):'旋转';
  facing18=true;photoTools22();choosePose18(group11?1:0);shutter18.disabled=false;
+ pairPhoto35?.open(mode==='walk'&&!group11&&typeof CampusCrush!=='undefined');
  shutter18.focus({preventScroll:true});request()
 }
 function closePhoto(reset=true){
+ pairPhoto35?.open(false);inviteAngle35=false;
  if(photoMode&&portrait20&&reset&&photoTilt20!==undefined)tilt=photoTilt20;
  if(proof18.open&&!fromStory18)release18();
  photoEpoch18++;snap9=false;group11=false;portrait20=false;photoMode=false;trayOpen18(false);
@@ -2600,13 +2734,17 @@ function closePhoto(reset=true){
 }
 $('#camera9').onclick=photo9;$('#back9').onclick=()=>closePhoto();
 poseBtn18.onclick=()=>trayOpen18(tray18.hidden);
-$('#turn18').onclick=()=>{trayOpen18(false);if(mode==='walk'){if(group11||lookAt)facing18=!facing18;else{
+$('#turn18').onclick=()=>{trayOpen18(false);if(mode==='walk'){if(group11||lookAt||pairActive35())facing18=!facing18;else{
  if(!portrait20){photoTilt20=tilt;tilt=atSpot==='court2'?.021:.068}else tilt=photoTilt20;
  portrait20=!portrait20;photoTools22();poseBtn18.hidden=!portrait20;wallDist=camDist;$('#turn18 span').textContent=portrait20?'风景':'自拍'}}else yaw+=pi/6;request()};
 $('#lines18').onclick=e=>{const g=$('#guides9');g.hidden=!g.hidden;e.currentTarget.setAttribute('aria-pressed',String(!g.hidden))};
 cv.addEventListener('pointerdown',()=>{if(photoMode)trayOpen18(false)});
 function shutterClick18(){
  if(!photoMode||proof18.open||shutter18.disabled)return;
+ if(pairActive35()&&!pairPhoto35.valid()){
+  pairPhoto35.open(false);$('#flip22').hidden=!!lookAt;$('#turn18 span').textContent=lookAt?'转身':'风景';
+  request();return
+ }
  trayOpen18(false);shutter18.disabled=true;snap9=true;request()
 }
 shutter18.onclick=shutterClick18;
@@ -2704,7 +2842,8 @@ async function snapshot18(source,place,story,epoch){
 }
 function saveShot9(){
  snap9=false;
- const epoch=++photoEpoch18,place=mode==='walk'?$('#location9').textContent:preset[sel]?.[0]||'校园';
+ const epoch=++photoEpoch18,location=mode==='walk'?$('#location9').textContent:preset[sel]?.[0]||'校园';
+ const place=pairActive35()?location+' · 与'+pairPhoto35.active.name+'合照':location;
  snapshot18(cv,place,false,epoch).catch(()=>{if(epoch===photoEpoch18)photoError18()})
 }
 async function saveReunion18(src,button){
@@ -2790,7 +2929,7 @@ function overlay9(){reunion14.locationTag();
 // Six fictional classmates and neighbours. Story flags stay on this device.
 const panel11=$('#talk11'),tag11=$('#tag11'),list11=$('#people11');
 let story11={},active11=-1,shot11=null,music11,epoch11=0,choices11=[],nearby11=-1;
-try{const record=JSON.parse(localStorage.getItem('real20.ss11-memories'));if(record&&typeof record==='object'&&!Array.isArray(record))story11=record}catch{}
+try{const record=JSON.parse(CampusSession35.storage.getItem('real20.ss11-memories'));if(record&&typeof record==='object'&&!Array.isArray(record))story11=record}catch{}
 const count11=()=>locals11.filter(p=>story11[p.id]).length;
 function remember11(key){
  if(key){story11[key]=true;profile33?.save('memories',story11)}
@@ -3584,7 +3723,7 @@ function makeSoftware(data) {
     if(r0>g0*1.34&&b0>g0*.98&&r0>133&&(env.season===1||env.season===2)){r0=65;g0=128;b0=55}
    }
    lum*=1.-(z>.99&&points[n+2]<.7?0:(.315-.12*lit*sun9))*((bytes[q+19]+bytes[q+39]+bytes[q+59])/93);
-   if(r0===255&&g0===241&&b0===197&&night9>.04){rgb[j]=pack(241,220,166);continue}
+   if(r0===255&&g0===241&&(b0===197||b0===203&&bytes[q+18]===10)&&night9>.04){rgb[j]=pack(241,220,166);continue}
    rgb[j]=pack(r0*lum*warm9[0],g0*(lum+.015)*warm9[1],b0*(lum+.033)*warm9[2]);
   }
   width=height=0;
@@ -4080,7 +4219,9 @@ async function begin(){
   window.addEventListener('hashchange',pickScene);pickScene();
   $('#status').textContent='正在加载校园，可先切换视角';
   const clothPromise=uniformMap21();
-  const annex33=gym33.build(),scene=scene16(annex33.byteLength);
+  evening35=CampusEvening.create();
+  const annex33=gym33.build(),residence35=CampusResidence.build(dorm35.blocks);
+  const added35=annex33.byteLength+residence35.byteLength,scene=scene16(added35);
   const zones=typeof CampusZones!=='undefined'&&CampusZones.prepare(reunion14.report,location.hash,scene.decode);
   const loader=campusLoader({...CampusAssets,...(zones?CampusZones.assets:{})},zones?zones.progress:reunion14.report);
   const [out,walkData,actors,weatherData]=await loadScene27(loader,zones,scene,async e=>{
@@ -4090,13 +4231,18 @@ async function begin(){
    await loader.waitRetry(retry,e);retry.remove();card.classList.remove('offline20')
   });
   canopy12=new Uint8Array(weatherData);noiseField12=seedGrain12();if(canopy12.length!==16777216)throw Error('Climate geometry');
+  dorm35.shelter(canopy12);
   nav=new Uint8Array(walkData);grid=new Uint32Array(walkData,0,NL*2);partsData=new Float32Array(actors);
   reunion14.report('campus',1,1);
-  if(out.byteLength!==total*20+annex33.byteLength||nav.length!==NL*10)throw Error('Data');
+  if(out.byteLength!==total*20+added35||nav.length!==NL*10)throw Error('Data');
   performance.mark('campus-scene-assembled',{detail:{mesh:out.byteLength,walk:nav.byteLength,weather:canopy12.byteLength,actors:partsData.byteLength}});
   await clothPromise;installOpenings(out,tiles9);gym33.cut(out,tiles9);
+  CampusCut.cut(out,tiles9,dorm35.blocks);
   new Uint8Array(out,total*20).set(annex33);gymCount33=annex33.byteLength/20;
-  if(meta.at(-1)[3]!==total)meta.push(['东门侧梯',0,9,total,gymCount33]);
+  const dormFirst35=total+gymCount33;
+  new Uint8Array(out,dormFirst35*20).set(residence35);
+  dormRanges35=CampusResidence.ranges.map(r=>({...r,first:dormFirst35+r.first}));
+  if(meta.at(-1)[3]<total)meta.push(['东门侧梯',0,9,total,gymCount33],['宿舍环廊',0,10,dormFirst35,residence35.byteLength/20]);
   CampusWardrobe.apply(partsData,partTable,profile33.look);
   const entryHash=location.hash;
   setup(out);pickScene();
@@ -4139,7 +4285,7 @@ const reunion14=(()=>{
  ['badminton','羽毛球对战','第二体育馆 · 二楼','badminton',4,'自己跑位，和小满隔网交手。先得 7 分。','羽毛球赛']
  ];
  const num=i=>String(i+1).padStart(2,'0'),art=(i,n=0)=>i>10?thumbs[i===12?136:89]:'stories/'+events[i][0]+n+'.webp';
- let save={};try{save=JSON.parse(localStorage.getItem('real20.sser.reunion.1'))||{}}catch{}
+ let save={};try{save=JSON.parse(CampusSession35.storage.getItem('real20.sser.reunion.1'))||{}}catch{}
  function persist(){if(typeof profile33!=='undefined')profile33?.save('reunion',save)}
  const got=i=>save[events[i][0]],done=()=>events.slice(0,11).filter((a,i)=>got(i)).length;
  let current=0,seenNear='',nearList=[],stage='',game=null,cleanup=()=>{},fresh=0,timer,navhash='',beforeFocus,activeTab=0;
@@ -4972,6 +5118,7 @@ function wear33(look){
 }
 profile33=makeProfile({
  get people(){return locals11},request,change:wear33,
+ replay(){encounter35.replay()},openPhone(){social35.chat()},
  preview(look,show){
   trying33=show;turn33=.26;previewYaw33=yaw;
   if(show){
@@ -4990,7 +5137,7 @@ profile33=makeProfile({
   request()
  },
  turn(){turn33+=pi},closed(){trying33=false;reset33();cv.focus({preventScroll:true})},
- imported(){night34?.restore();lastWalk33='';applySave33();restoreWalk33(true)},
+ imported(){night34?.restore();lastWalk33='';applySave33();restoreWalk33(true);if(!profile33.read('social').gender)setTimeout(()=>{profile33.close();social35.choose()},0)},
  visitFriend(id){meet11(locals11.findIndex(p=>p.id===id))},visitXie(){travel('xie');if(school.minute%1440>=1320||school.minute%1440<360)indicate9('谢级长已离开，早上 06:00 再来吧',3.4)}
 });
 for(const [key,value] of [['stamps',localBook],['memories',story11],['reunion',reunion14.progress]]){
@@ -5000,7 +5147,7 @@ if(profile33.read('lunch')===undefined){
  const old={};
  try{
   for(const stair of ['west','east'])for(const type of ['Best','Stairs']){
-   const score=Number(localStorage.getItem('real20.lunch30-'+stair+'-'+type.toLowerCase()));
+   const score=Number(CampusSession35.storage.getItem('real20.lunch30-'+stair+'-'+type.toLowerCase()));
    if(score>0&&score<1e7)old[stair+type]=score
   }
  }catch{}
@@ -5074,5 +5221,53 @@ function updateNight34(dt,skipping){
 window.addEventListener('pagehide',()=>{night34.flush();saveWalk33(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){night34.flush();saveWalk33(true)}});
 
+// Resolve every read in the current login. No progress is sourced from a previous account.
+const getSocial35=()=>profile33.read('social');
+function pauseMeet35(){
+ if(ready)reset33();
+ else {keys.clear();active.clear();stick=[0,0]}
+ queueMicrotask(()=>{if(social35?.phone)mobile35.start();else mobile35.stop()})
+}
+function resumeMeet35(){
+ mobile35.stop();last=wx12.next=performance.now();keys.clear();active.clear();stick=[0,0];speed=0;
+ if(ready){if(mode==='walk'&&walker)updateGame();request()}
+}
+function staffNearby35(){
+ if(!walker||mode!=='walk')return false;
+ const [x,y,h]=walker,z=h-eyeHeight;
+ const near=(u,v,w)=>{
+  const d=hyp(u-x,v-y);
+  if(d>9||Math.abs(w-z)>1.35)return false;
+  for(let i=.24;i<d-.15;i+=.21)if(occupied(x+(u-x)*i/d,y+(v-y)*i/d,z+1.32+(w-z)*i/d))return false;
+  return true
+ };
+ return locals11.slice(0,3).some(p=>!p.away34&&near(p.x,p.y,p.z))||
+  !keeper34?.away34&&near(gardener[0],gardener[1],.22)||
+  patrol34.active&&patrol34.guards.some(p=>near(p.x,p.y,p.z))
+}
+const mobile35=CampusEncounter35.phone({
+ open:()=>social35.phone,near:staffNearby35,meter:(s,r)=>social35.meter(s,r),
+ caught(){
+  social35.close();night34.flush();
+  const n=profile33.read('night'),cost=n.credits>0;
+  if(cost)n.credits--;n.caught++;
+  profile33.save('night',n);night34.restore();
+  tone9(266,.28);indicate9('被发现使用手机 · '+(cost?'学分 −1，剩余 '+n.credits:'学分已为 0'),4)
+ }
+});
+social35=makeSocial35({
+ read:getSocial35,minute:()=>school.minute,pause:pauseMeet35,resume:resumeMeet35,
+ save(s){
+  const last=getSocial35(),announce=s.bond===100&&!last.announced;
+  if(announce)s.announced=true;
+  profile33.save('social',s);
+  if(s.couple&&!last.couple)profile33.equipCouple();
+  if(announce){tone9(554,.26);social35.notice()}
+ }
+});
+encounter35=CampusEncounter35.create({
+ read:getSocial35,pause:pauseMeet35,resume:resumeMeet35,sound:()=>voice9,meet:()=>social35.meet()
+});
 begin();
-})();
+social35.choose();
+});

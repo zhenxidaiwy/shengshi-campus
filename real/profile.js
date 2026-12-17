@@ -1,4 +1,4 @@
-// A single browser-local player file. No account identifiers, passwords or network requests.
+// One player record inside the active per-account store. No account credentials in the player data.
 const CampusFile33=(()=>{
  const key='ss-real.profile.v1',kind='SS-real/1';
  const friends=['lan','liang','fen','tuo','man','yue'],ids=['xie',...friends];
@@ -17,7 +17,17 @@ const CampusFile33=(()=>{
  const validName=n=>typeof n==='string'&&n===n.trim()&&[...n].length<=12&&!/[<>\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(n);
  const sports=['basketball','badminton'],chapters=Object.keys(choices);
  const defaultNight=Object.freeze({credits:100,caught:0,best:0,unlocked:false});
+ const defaultSocial=Object.freeze({gender:'',met:false,added:false,bond:0,couple:false,announced:false,history:[]});
+ const defaults={night:defaultNight,social:defaultSocial};
+ const validMessage=m=>object(m,['from','text','time'])&&Object.keys(m).length===3&&
+  (m.from==='friend'||m.from==='me')&&typeof m.text==='string'&&m.text.length<=240&&[...m.text].length<=120&&integer(m.time)&&m.time<1440;
+ const validSocial=v=>object(v,Object.keys(defaultSocial))&&Object.keys(v).length===7&&
+  ['','boy','girl'].includes(v.gender)&&[v.met,v.added,v.couple,v.announced].every(b=>typeof b==='boolean')&&
+  integer(v.bond)&&v.bond<=100&&(!v.met||v.gender!=='')&&(!v.added||v.met)&&(!v.bond||v.met)&&
+  (!v.couple||v.added&&v.bond>80)&&Array.isArray(v.history)&&v.history.length<=50&&
+  (!v.history.length||v.added)&&Array.from(v.history).every(validMessage);
  const validators={
+  social:validSocial,
   night:v=>object(v,Object.keys(defaultNight))&&Object.keys(v).length===4&&
    integer(v.credits)&&v.credits<=100&&Number.isSafeInteger(v.caught)&&v.caught>=0&&
    integer(v.best)&&v.best<=450&&typeof v.unlocked==='boolean',
@@ -35,14 +45,21 @@ const CampusFile33=(()=>{
  const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
  const fresh=()=>({kind,name:'',look:{outfit:'default',charm:'none'},bonds:{},
   jianzi:{rounds:0,best:0,combo:0,hits:0,total:0},progress:{}});
+ // Full chat history may include 6,000 four-byte characters plus JSON formatting.
+ const maxFile=65536;
+ function available(o,id){
+  if(id==='jianzi')return o.jianzi.rounds>0;
+  if(id==='couple')return o.progress.social?.couple===true&&o.progress.social.bond>80;
+  return true
+ }
  function parse(string,wardrobe){
-  if(typeof string!=='string'||string.length>32768)throw Error('备份太大');
+  if(typeof string!=='string'||string.length>maxFile)throw Error('备份太大');
   const o=JSON.parse(string);
   if(!object(o,Object.keys(fresh()))||o.kind!==kind||!validName(o.name)||
    !object(o.look,['outfit','charm'])||!wardrobe.outfits.some(i=>i.id===o.look.outfit)||!wardrobe.charms.some(i=>i.id===o.look.charm)||
-   !validStat(o.jianzi)||(o.look.charm==='jianzi'&&!o.jianzi.rounds)||!object(o.bonds,ids)||
+   !validStat(o.jianzi)||!object(o.bonds,ids)||
    !Object.values(o.bonds).every(n=>integer(n)&&n<=100)||!object(o.progress,Object.keys(validators))||
-   !Object.entries(o.progress).every(([k,v])=>validators[k](v)))throw Error('档案格式无效');
+   !Object.entries(o.progress).every(([k,v])=>validators[k](v))||!available(o,o.look.charm))throw Error('档案格式无效');
   return o
  }
  function create(storage,wardrobe,notify){
@@ -89,18 +106,23 @@ const CampusFile33=(()=>{
    rename(n){if(!validName(n)||!n)return false;o.name=n;write();return true},
    wear(slot,id){
     const items=slot==='outfit'?wardrobe.outfits:slot==='charm'?wardrobe.charms:[];
-    if(!items.some(x=>x.id===id)||id==='jianzi'&&!o.jianzi.rounds)return false;
+    if(!items.some(x=>x.id===id)||!available(o,id))return false;
     o.look[slot]=id;write();return true
    },
    bond(id,n){const v=gain(id,n);if(v)write();return v},
-   // Existing backups can omit night. Opening one must not write to storage.
-   read:k=>own(validators,k)?copy(o.progress[k]??(k==='night'?defaultNight:undefined)):undefined,
-   save(k,v){if(!own(validators,k)||!validators[k](v))return false;o.progress[k]=copy(v);return write()},
+   // Existing backups can omit night or social. Reading either never migrates a file.
+   read:k=>own(validators,k)?copy(o.progress[k]??defaults[k]):undefined,
+   save(k,v){
+    if(!own(validators,k)||!validators[k](v))return false;
+    o.progress[k]=copy(v);
+    if(k==='social'&&!available(o,o.look.charm))o.look.charm='none';
+    return write()
+   },
    backup:()=>JSON.stringify(o,null,2),
    restore:body=>write(parse(body,wardrobe),true)
   }
  }
- return {friends,chapters,create,parse}
+ return {friends,chapters,create,parse,available,maxFile}
 })();
 
 // The clock, the race and the storybook own global shortcuts. Register first so
@@ -122,7 +144,11 @@ function makeProfile(g){
   notice.textContent=text;notice.hidden=false;clearTimeout(timer);
   timer=setTimeout(()=>notice.hidden=true,2700)
  }
- const data=CampusFile33.create(()=>localStorage,wardrobe,tell);
+ const session=CampusSession35;
+ // Capture this page's storage once. A late callback can never swap its owner.
+ const store=session.storage;
+ const data=CampusFile33.create(()=>store,wardrobe,tell);
+ session.onError(tell);
  const people=()=>[{id:'xie',name:'谢级长',place:'乐学楼架空层'},...g.people];
  const look=()=>({...data.data.look});
  const rank=n=>n>=100?'挚友':n>=60?'好友':n>=25?'熟悉':n?'认识':'未相识';
@@ -140,11 +166,27 @@ function makeProfile(g){
     <div><h2></h2><small class="device33"></small></div>
     <button data-do="rename">改名</button>
   </div>
+  <div class="sessionLine35" hidden><small></small><button data-do="logout">退出或切换</button></div>
   <form class="name33">
    <input maxlength="24" autocomplete="off" aria-label="本机昵称，最多十二个字" placeholder="给自己起个昵称" spellcheck="false">
    <button class="gold33" type="submit">创建档案</button>
   </form>
   <div class="counts33"></div>
+  <section class="social35" aria-labelledby="socialTitle35">
+   <div class="heading33"><h3 id="socialTitle35">校园相遇</h3><small></small></div>
+   <div class="friend35">
+    <span class="portrait35" aria-hidden="true" hidden></span>
+    <div><strong></strong><span></span><progress max="100" aria-label="亲密度"></progress></div>
+    <button data-do="phone" hidden>聊一聊</button>
+   </div>
+   <div class="memory35" hidden>
+    <button data-do="replay" hidden>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg>
+     <span>重播初遇<small>可下载视频</small></span>
+    </button>
+    <small class="photoHint35" hidden>拍照时可以邀请对方合照</small>
+   </div>
+  </section>
   <section class="night34" aria-labelledby="nightTitle34">
    <div class="heading33">
     <h3 id="nightTitle34"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 12 12Z"/><path d="m17 2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg>夜巡记录</h3>
@@ -153,7 +195,7 @@ function makeProfile(g){
    <div class="nightStats34"></div>
    <div class="award34"><strong>不回宿舍不被发现</strong><span></span></div>
    <p>连续在室外漫游超过 3 个游戏小时，且没被发现，即可解锁。快进、传送或进屋会中断计时，暂停时不计时。</p>
-   <small>每次被发现扣 1 学分，最低为 0。仅限游戏，与现实无关。</small>
+   <small>夜巡或使用手机被发现，每次扣 1 学分，最低为 0。仅限游戏。</small>
   </section>
   <div class="call33">
    <h3>五人踢毽子</h3><p>乐学楼架空层 · 和谢级长、三位同学围成一圈。跟着节拍点屏幕或按空格接毽。</p>
@@ -161,13 +203,13 @@ function makeProfile(g){
    <button data-do="xie" class="gold33">去找谢级长</button>
   </div>
   <dl></dl>
-  <div class="backup33"><button data-do="download">导出备份</button><button data-do="upload">导入备份</button></div>
+  <div class="backup33 export35"><button data-do="download">导出备份</button><button data-do="upload">导入备份</button></div>
   <input hidden type="file" accept=".json,application/json">
   <div class="confirm33" hidden>
    <p></p>
    <div class="backup33"><button data-do="cancel">取消</button><button data-do="restore" class="gold33">替换本机档案</button></div>
   </div>
-  <p>只保存在当前浏览器。换设备、清除网站数据或退出无痕模式前，请先导出备份。</p>
+  <p class="backupHint35">只保存在当前浏览器。换设备或清除数据前请导出备份。备份包含最近 50 条游戏聊天记录，请妥善保管。</p>
  </section>
  <section data-pane="look" hidden>
   <div class="heading33"><h3>校服与运动服</h3><button data-do="turn">转身看看</button></div>
@@ -189,15 +231,45 @@ function makeProfile(g){
  function home(){
   const o=data.data,j=o.jianzi,{stamps=[],memories={},reunion={},lunch={}}=o.progress;
   text('h2',o.name||'木棉仔');
-  text('.device33',data.issue?'本页档案':'本机档案 · 自动保存');
+  text('.device33',data.issue||session.issue?'本页档案':session.guest?'游客体验':'本机档案 · 加密保存');
+  q('.sessionLine35').hidden=false;
+  text('.sessionLine35 small',session.guest?'游客 · 退出或刷新会清除进度':'本机账号 '+session.name+' · 无云同步');
+  q('.export35').hidden=session.guest;
+  text('.backupHint35',session.guest?'本次进度和聊天仅保留在这个页面。':'加密备份包含最近 50 条聊天。换设备时，在登录页用备份和原口令恢复。旧版明文档案只导入非社交进度。')
   q('[data-do=rename]').hidden=!o.name;nameForm.hidden=!!o.name;nameBox.value=o.name;
-  text('form button',o.name?'保存昵称':'创建档案');
+  text('form button','保存昵称');
   const counts=q('.counts33'),best=q('.best33'),dl=q('dl');
   counts.replaceChildren();best.replaceChildren();dl.replaceChildren();
   caption('校园足迹',stamps.length+' / 6',counts);
   caption('遇见的人',CampusFile33.friends.filter(k=>memories[k]).length+' / 6',counts);
   caption('再遇省实',CampusFile33.chapters.filter(k=>reunion[k]).length+' / 11',counts);
   caption('最高分',j.rounds?j.best:'—',best);caption('最高连击',j.rounds?j.combo:'—',best);caption('合踢场次',j.rounds,best);
+  const social=data.read('social'),{gender,met,added,bond,couple}=social;
+  // Only show the portrait and name after the first encounter. The two
+  // actions consult progress again when tapped, including after imports.
+  const friend=met?(gender==='boy'?'林夏':'周屿'):'';
+  text('.social35 small',gender?'我 · '+(gender==='boy'?'男生':'女生'):'性别未选择');
+  text('.friend35 strong',met?friend+' · '+(couple?'情侣':added?'微信好友':'已相识'):'尚未相遇');
+  text('.friend35>div span',met?'亲密度 '+bond+' / 100':'22:00 至 22:30 去操场散步');
+  const portrait=q('.portrait35');
+  portrait.hidden=!met;portrait.dataset.person=met?(gender==='boy'?'girl':'boy'):'';
+  portrait.textContent=friend.slice(0,1);
+  q('.friend35 progress').hidden=!met;
+  q('.friend35 progress').value=bond;
+  q('.friend35 progress').setAttribute('aria-label',friend+'亲密度');
+  q('[data-do=phone]').hidden=!added||typeof g.openPhone!=='function';
+  const replay=q('[data-do=replay]'),tip=q('.photoHint35');
+  replay.hidden=!met||typeof g.replay!=='function';
+  tip.hidden=!couple;
+  q('.memory35').hidden=replay.hidden&&tip.hidden;
+  renderNight();
+  const fastest=Math.min(...Object.values(lunch));
+  item('dt','冲饭堂 · 个人最快',dl);item('dd',Number.isFinite(fastest)?fastest.toFixed(1)+' 秒':'暂无记录',dl);
+  for(const [id,name] of [['basketball','篮球对战'],['badminton','羽毛球对战']]){
+   const s=reunion[id];item('dt',name,dl);item('dd',s?s.played+' 场 · '+s.wins+' 胜':'暂无记录',dl)
+  }
+ }
+ function renderNight(){
   const night=data.read('night'),stats=q('.nightStats34');
   stats.replaceChildren();
   caption('当前学分',night.credits+' / 100',stats);
@@ -205,18 +277,15 @@ function makeProfile(g){
   caption('最长未被发现',night.best+' 分钟',stats);
   q('.night34').dataset.unlocked=String(night.unlocked);
   text('.award34 span',night.unlocked?'已解锁':'未解锁');
-  const fastest=Math.min(...Object.values(lunch));
-  item('dt','冲饭堂 · 个人最快',dl);item('dd',Number.isFinite(fastest)?fastest.toFixed(1)+' 秒':'暂无记录',dl);
-  for(const [id,name] of [['basketball','篮球对战'],['badminton','羽毛球对战']]){
-   const s=reunion[id];item('dt',name,dl);item('dd',s?s.played+' 场 · '+s.wins+' 胜':'暂无记录',dl)
-  }
  }
+ const coupleTip='亲密度超过 80，双方确认成为情侣后解锁双心挂件。';
  const icons={
   outfit:'<path d="M8 3 2 6l2 5 2-1v11h12V10l2 1 2-5-6-3a4 4 0 0 1-8 0Z"/><path d="M7 17h10"/>',
   none:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
   flower:'<path d="M9 8C8-1 18 1 15 8c8-4 11 6 3 6 6 7-3 12-6 4-3 8-12 3-6-4-8 0-5-10 3-6Z"/><circle cx="12" cy="12" r="2.4"/>',
   star:'<path d="m12 2 3 6.4 7 .9-5.1 5 1.2 7-6.1-3.4-6.1 3.4 1.2-7-5.1-5 7-.9Z"/>',
   fish:'<path d="M2 12Q9 1 17 11l5-4v10l-5-4Q9 23 2 12Z"/><circle cx="7" cy="11" r=".8"/><path d="M10 8q4 4 0 8"/>',
+  couple:'<path d="M10.2 19C5 15 1.5 11.5 1.5 7.3A4 4 0 0 1 9 5a4.1 4.1 0 0 1 7.6 3.3Z"/><path fill="#c899ff" d="M15.4 21c-2.5-2-7-5.3-7-8.9a3.8 3.8 0 0 1 7-2.2 3.8 3.8 0 0 1 7 2.2c0 3.6-4.5 6.9-7 8.9Z"/><path d="M11 12q0-1.3 1.2-1.3"/>',
   jianzi:'<path d="M9 17 3 6q6 0 7 5L12 2l2 9q2-5 7-5l-6 11Z"/><rect x="7" y="17" width="10" height="4" rx="2"/>'
  };
  for(const slot of ['outfit','charm']){
@@ -233,9 +302,10 @@ function makeProfile(g){
   for(const b of dialog.querySelectorAll('.gear33 button')){
    const slot=b.dataset.outfit?'outfit':'charm';
    b.setAttribute('aria-pressed',String(b.dataset[slot]===look[slot]));
-   const locked=b.dataset.charm==='jianzi'&&!jianzi.rounds;
+   const locked=!CampusFile33.available(data.data,b.dataset.charm);
    b.setAttribute('aria-disabled',String(locked));
-   if(b.dataset.charm==='jianzi')b.title=locked?'合踢一场即可获得':'彩羽毽'
+   if(b.dataset.charm==='jianzi')b.title=locked?'合踢一场即可获得':'彩羽毽';
+   if(b.dataset.charm==='couple')b.title=locked?coupleTip:'双心'
   }
   text('.wearTip33',jianzi.rounds?'挂件系在背包上，转身可以看得更清楚。':'和谢级长合踢一场，即可获得彩羽毽挂件。')
  }
@@ -269,7 +339,7 @@ function makeProfile(g){
   else if(next==='look'){paintGear();g.preview(look(),true)}
   else bonds();
   q('.inside33').scrollTop=0;
-  text('.status33',data.issue);g.request()
+  text('.status33',session.issue||data.issue);g.request()
  }
  function open(page){
   if(!dialog.open){
@@ -283,26 +353,46 @@ function makeProfile(g){
   if(tab==='look')g.preview(look(),false);
   tab='';cancel();dialog.close();document.body.classList.remove('profileOn');g.closed();g.request()
  }
- function download(){
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data.backup()],{type:'application/json'}));
-  a.href=url;a.download='省实环游记-'+new Date().toISOString().slice(0,10)+'.json';dialog.append(a);
-  a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  tell('请在下载记录中确认备份已保存。')
+ async function download(){
+  if(session.guest)return;
+  const request=fileVersion;
+  try{
+   const raw=data.backup();
+   const file=await session.exportBackup(raw);
+   if(request!==fileVersion)return;
+   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([file],{type:'application/json'}));
+   a.href=url;a.download='省实环游记-加密备份-'+new Date().toISOString().slice(0,10)+'.json';dialog.append(a);
+   a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   tell('请在下载记录中确认备份已保存。')
+  }catch{tell('未能导出备份，请保持页面打开并重试。')}
+ }
+ async function logout(button){
+  if(button.disabled)return;
+  button.disabled=true;button.textContent='正在退出…';cancel();
+  try{
+   await session.logout()
+  }catch{
+   button.disabled=false;button.textContent='退出或切换';
+   tell(session.issue||'还有未保存的进度，请先导出备份。');
+   if(window.confirm('此页进度未保存。选择取消后可以导出加密备份。确定放弃本页未保存的进度并退出吗？'))await session.logout(true)
+  }
  }
  upload.onchange=async()=>{
   const file=upload.files[0];upload.value='';cancel();
-  if(!file)return;
-  if(file.size>32768){tell('文件太大，请选择导出的 JSON 备份。');return}
+  if(!file||session.guest)return;
+  if(file.size>session.maxFile){tell('文件太大，请选择导出的 JSON 备份。');return}
   const request=fileVersion;
   try{
-   const body=await file.text();
+   const raw=await file.text();
+   if(request!==fileVersion)return;
+   const {body,legacy}=await session.unpack(raw,data.backup());
    if(request!==fileVersion)return;
    const o=CampusFile33.parse(body,wardrobe);
    pending=body;
-   text('.confirm33 p','导入「'+(o.name||'木棉仔')+'」的档案（合踢 '+o.jianzi.rounds+' 场）会替换现有进度。建议先导出当前档案。');
+   text('.confirm33 p',(legacy?'这是未绑定账号的旧档案。现有好友及聊天会保留。':'')+'导入「'+(o.name||'木棉仔')+'」的档案（合踢 '+o.jianzi.rounds+' 场）会替换现有进度。建议先导出当前档案。');
    q('.confirm33').hidden=false;
    q('[data-do=cancel]').focus();tell('')
-  }catch{tell('读不到有效档案。请选择《省实环游记》导出的 JSON 备份。')}
+  }catch{if(request===fileVersion)tell('备份无效或不属于当前账号。请使用本账号的加密备份或有效旧档。')}
  };
  nameForm.onsubmit=e=>{
   e.preventDefault();
@@ -320,23 +410,45 @@ function makeProfile(g){
   }
   if(b.dataset.charm||b.dataset.outfit){
    const s=b.dataset.outfit?'outfit':'charm';
-   if(!data.wear(s,b.dataset[s])){tell('完成一场五人踢毽子，就能佩戴彩羽毽。');return}
+   if(!data.wear(s,b.dataset[s])){tell(b.dataset.charm==='couple'?coupleTip:'完成一场五人踢毽子，就能佩戴彩羽毽。');return}
    paintGear();g.change(look());g.request();tell(data.issue);return
   }
   switch(b.dataset.do){
    case 'turn':g.turn();g.request();break;
    case 'close':close();break;
    case 'xie':close();g.visitXie();break;
+   case 'replay':
+    if(data.read('social').met&&typeof g.replay==='function'){close();g.replay()}
+    break;
+   case 'phone':
+    if(data.read('social').added&&typeof g.openPhone==='function'){close();g.openPhone()}
+    break;
    case 'rename':nameForm.hidden=false;nameBox.focus();nameBox.select();break;
+   case 'logout':logout(b);break;
    case 'download':download();break;
-   case 'upload':upload.click();break;
+   case 'upload':if(!session.guest)upload.click();break;
    case 'cancel':cancel();tell(data.issue);break;
    case 'restore':
-    if(!pending)return;
+    if(!pending||session.guest||session.issue)return;
     if(!data.restore(pending)){tell('导入未完成。浏览器无法保存，请检查存储设置。');return}
     cancel();g.change(look());g.imported();home();tell('已恢复备份。');g.request();break
   }
  };
+ function equipCouple(){
+  if(!data.wear('charm','couple'))return false;
+  if(tab==='look')paintGear();
+  g.change(look());g.request();return true
+ }
+ function save(k,v){
+  const before=data.data.look.charm,ok=data.save(k,v);
+  if(k==='night'&&tab==='home')renderNight();
+  if(k==='social'){
+   if(before!==data.data.look.charm){g.change(look());g.request()}
+   if(tab==='look')paintGear();
+   if(tab==='home')home()
+  }
+  return ok
+ }
  function bond(id,n,reason){
   const gain=data.bond(id,n),who=people().find(p=>p.id===id);
   if(gain&&who&&!data.issue)tell(who.name+' · 亲密度 +'+gain+(reason?'　'+reason:''));
@@ -347,6 +459,6 @@ function makeProfile(g){
   return saved
  }
  return {open,close,get visible(){return dialog.open},get look(){return look()},get name(){return data.data.name||'木棉仔'},
-  affinity:id=>Object.prototype.hasOwnProperty.call(data.data.bonds,id)?data.data.bonds[id]:0,bond,record,save:data.save,read:data.read,get best(){return data.data.jianzi.best}}
+  affinity:id=>Object.prototype.hasOwnProperty.call(data.data.bonds,id)?data.data.bonds[id]:0,bond,record,equipCouple,save,read:data.read,get best(){return data.data.jianzi.best}}
 }
 if(typeof module!=='undefined')module.exports=CampusFile33;

@@ -65,8 +65,11 @@ const CampusPlaces=(()=>{
   ["hall","court",[-29.5,-148.5,0.17],[-15,-137,0.14],[-0.5,-132,0.18],[17,-125,0.22]],
   ["court","bench",[46.5,-105.5,0.2],[49,-102,0.18],[50,-101.5,0.18],[56,-95,0.2],[59,-86.5,0.18],[61,-85,0.28],[61.5,-84.5,0.21]],
   ["court","shop",[52,-119,0.2]],
-  ["shop","dorm",[67,-121,0.23],[68,-102.5,0.13],[68,-84,0.13],[68,-79,0.13],[69,-78,0.047],[87.5,-78,0.047],[104,-75,0.14],[121.5,-75,0.14],[122.5,-76,0.23],[122,-91,0.37],[119.5,-93.5,0.27]],
-  ["dorm","wash",[120,-93,0.27],[125.5,-87,0.37],[125.5,-76,0.23],[126.5,-75,0.14],[144.5,-75,0.14],[163,-77,0.047],[166.5,-77,0.047],[167,-78,0.047],[167.5,-90,0.14],[167.5,-102,0.14],[166.5,-105.5,0.14],[156.5,-115.5,0.17]],
+  ["shop","erya",[67,-121,0.23],[68,-102.5,0.13],[68,-84,0.13],[68,-79,0.13],[69,-78,0.047],[87.5,-78,0.047],[104,-75,0.14],[121.5,-75,0.14]],
+  ["dorm","erya1",[113.5,-96,.27]],
+  ["shop","xinjin",[67,-123.5,.23],[68.5,-131.5,.047],[69.5,-132,.17],[88,-132,.17],[106.5,-131.5,.17]],
+  ["wash","xinjin",[143.5,-116,.17],[125,-116,.17],[117,-129.5,.17]],
+  ["erya","wash",[126.5,-75,0.14],[144.5,-75,0.14],[163,-77,0.047],[166.5,-77,0.047],[167,-78,0.047],[167.5,-90,0.14],[167.5,-102,0.14],[166.5,-105.5,0.14],[156.5,-115.5,0.17]],
   ["bench","square",[74.5,-68,0.047],[76.5,-68,0.047],[90.5,-65,0.047],[91.5,-65,0.047],[100,-57,0.23],[100,-56,0.23],[112.5,-46.5,0.24]],
   ["lift","square",[22,-1.5,0.047],[40,-7,0.14],[42.5,-6.5,0.14],[61,-6.5,0.14],[63.5,-6.5,0.14],[67,-9.5,0.15],[69.5,-13,0.15],[80,-14,0.16],[92,-16.5,0.16],[101.5,-25,0.26],[112.5,-33.5,0.24]],
   ["lecture","gezhi",[83,48,0.23],[64.5,48,0.047],[59.5,48,0.047],[58.5,49,0.047],[58.5,65.5,0.22],[71.5,78.5,0.22],[76.5,85.5,0.28],[76.5,86.5,0.27]]
@@ -80,6 +83,41 @@ const CampusPlaces=(()=>{
   nodes[id]=point;extra.push({id,name,parent,yaw,aliases});
   if(level)floors[id]=level
  }
+ // Use the same hall and stair centres as the collision model. Only the ground
+ // floor connects to the approach from the street. Through-routes between
+ // the shop and laundry stay outside the access gates.
+ const dorms=typeof module!=='undefined'&&module.exports?require('./dorm35.js'):CampusDorm;
+ for(const {id,name,entry,halls,stairs,z} of dorms.blocks){
+  const aliases='学生宿舍 寝室 宿舍楼 '+name;
+  const cx=r=>(r.x0+r.x1)/2,cy=r=>(r.y0+r.y1)/2;
+  const [north,south,west,middle,east]=halls;
+  const depth=(north.y1-north.y0)/2;
+  add(id,name+' · 正门','dorm',[entry.x,entry.y+2,id==='erya'?.37:.17],1,aliases+' 北门 入口 闸机',Math.PI);
+  chains.push([id,id+'1']);
+  for(let i=0;i<z.length;i++){
+   const level=i+1,key=id+level;
+   add(key,name+' · '+level+'楼环廊','dorm',[entry.x,cy(north),z[i]],level,aliases+' 楼梯 走廊 连廊',Math.PI);
+   function node(tag,x,y,height=z[i]){
+    nodes[key+tag]=[x,y,height];return key+tag
+   }
+   const nw=node('NW',cx(west),cy(north)),sw=node('SW',cx(west),cy(south));
+   const ne=node('NE',cx(east),cy(north)),se=node('SE',cx(east),cy(south));
+   const midN=node('N',cx(middle),cy(north)),midS=node('S',cx(middle),cy(south));
+   chains.push([nw,midN,key,ne],[midN,midS]);
+   // Each lane continues the hall centre line to a different side of the
+   // half landing. This prevents shortcuts across the stairwell handrail.
+   const [[westUp,westDown],[eastUp,eastDown],[rearUp,rearDown]]=stairs.map((s,j)=>{
+    const lane=(tag,sign,d,h)=>node(tag+j,s.x+d*s.dx+sign*s.dy*s.width/4,s.y+d*s.dy-sign*s.dx*s.width/4,h);
+    const up=lane('up',1,-depth),down=lane('down',-1,-depth);
+    if(level<z.length){
+     const d=s.run+s.turn/2,h=(z[i]+z[i+1])/2;
+     chains.push([up,lane('in',1,d,h),lane('out',-1,d,h),id+(level+1)+'down'+j])
+    }
+    return [up,down]
+   });
+   chains.push([nw,westUp,westDown,sw],[ne,eastDown,eastUp,se],[sw,midS,rearUp,rearDown,se])
+  }
+ }
  add('xie','乐学楼 · 谢级长','staff',[151.55,13.04,.52],1,'架空层 毽子 踢毽子 五人 音游 级长');
  nodes.xieStep=[151.55,10,.047];
  chains.push(['staff','xieStep','xie']);
@@ -91,7 +129,7 @@ const CampusPlaces=(()=>{
   gymFoot:[60.57,-31.66,.24],gymLanding:[60.57,-25.68,2.51],gymBend:[57.72,-25.68,2.51],
   gymTop:[57.72,-32.94,4.78],gymDoor:[61.55,-32.94,4.78],gymConnector:[55.12,-32.94,4.78],
   gymGallery:[55.12,-17.8,5.151]});
- chains.push(['shop_dorm4','gymApproach','gymTurn','gymPath','gymEast','gymFoyer','gymFoot','gymLanding','gymBend','gymTop','gymDoor','gymStage'],
+ chains.push(['shop_erya4','gymApproach','gymTurn','gymPath','gymEast','gymFoyer','gymFoot','gymLanding','gymBend','gymTop','gymDoor','gymStage'],
   ['gymTop','gymConnector','gymGallery','gymDeck']);
  names.west=['第二体育馆入口','二体 体育馆 外梯'];
  names.basket[1]+=' 二体 篮球馆';

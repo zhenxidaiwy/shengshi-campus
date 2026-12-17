@@ -778,7 +778,7 @@ function makeLunch(g){
   }
   ctx.restore()
  }
- return {step,draw,overlay,visit,resident,end,get bear(){return state==='run'||state==='count'||state==='ready'},
+ return {step,draw,overlay,visit,resident,person,end,get bear(){return state==='run'||state==='count'||state==='ready'},
   get lesson(){return seated()?{x:C.seat[0],y:C.seat[1],z:C.seat[2],sit:1-ease(rise),out:0,shift:0,ready:rise===0,menu:state==='ready',board,doorView,opening:1}:null},
   get front(){return frontOpen},
   get rear(){return {clear:cleared,open:rearOpen}},
