@@ -16,10 +16,24 @@ function makeJianzi(g){
   size:[.92,.951,.991,.934,1.047][i],fit:[0,0,1,3,2][i],face:[0,1,0,3,2][i],
   next:1,motion:0,wait:0}));
  let active=false,elapsed=0,center,slots,returning=false,clock=0;
+ // Leave by the two ends of the covered bay, in pairs a few minutes apart.
+ // A match is allowed to finish, even when the bell rings during play.
+ const exits=[null,[147.08,13.1],[147.08,16.97],[156.51,13.58],[156.51,16.96]];
+ const afterHours=()=>{
+  const t=g.minute34;
+  if(!Number.isFinite(t))return -1;
+  const m=((t%1440)+1440)%1440;
+  return m>=1320?m-1320:m<360?m+120:-1
+ };
+ let dismissed=null,closed=false;
+ const absent=r=>!active&&afterHours()>=0&&(r.gone||dismissed===null&&afterHours()>=13);
+ // The floor helper is shared with the path planner. Release the fixed
+ // standing spot immediately when the teacher walks away.
+ makeJianzi.teacher34=()=>afterHours()<0||!absent(actors[4])&&dist(actors[4].p,home)<.38;
  const hud=makeBeat({tone:g.tone,request:g.request,complete:r=>g.complete(r),exit:end,retry:()=>hud.begin()});
  const near=()=>{
   const w=g.walker;
-  return !active&&g.active&&w[2]>.4&&w[2]<.67&&w[1]>12&&w[1]<17.8&&
+  return !active&&afterHours()<0&&g.active&&w[2]>.4&&w[2]<.67&&w[1]>12&&w[1]<17.8&&
    w[0]>=149&&w[0]<=154.25&&dist(w,home)<3.62
  };
  function start(){
@@ -38,7 +52,7 @@ function makeJianzi(g){
  }
  function end(){
   if(!active)return;
-  active=false;returning=true;hud.end();g.reset();g.request()
+  active=false;returning=true;dismissed=afterHours()>=0?0:null;hud.end();g.reset();g.request()
  }
  function turn(r,b,dt){r.a+=atan2(sin(b-r.a),cos(b-r.a))*(1-Math.exp(-dt*14))}
  function move(r,dest,speed,dt,look){
@@ -70,6 +84,26 @@ function makeJianzi(g){
  }
  function step(dt){
   if(!active){
+   const late=afterHours();
+   if(late>=0){
+    closed=true;
+    if(dismissed!==null)dismissed+=dt;
+    const t=dismissed??late;
+    clock+=dt;
+    for(const r of actors.slice(1)){
+     if(r.gone)continue;
+     if(t>=13||!g.active||dist(g.walker,home)>32){
+      r.gone=true;r.p=exits[r.i].slice();r.motion=0
+     }else if(t>=(r.i-1)*1.45){
+      r.gone=move(r,exits[r.i],1.38+r.i*.04,dt)
+     }else {r.motion=0;turn(r,face(r.p,exits[r.i]),dt)}
+    }
+    return
+   }
+   if(closed){
+    for(const r of actors.slice(1)){r.gone=false;r.wait=0}
+    closed=false;dismissed=null;returning=true
+   }
    if(g.active&&dist(g.walker,home)<32){clock+=dt;roam(dt)}
    return
   }
@@ -209,7 +243,7 @@ function makeJianzi(g){
   const eye=g.camera||g.walker;
   let visibleTeacher=false;
   for(const r of actors){
-   if(!r.i&&!active)continue;
+   if(!r.i&&!active||absent(r))continue;
    const [x,y]=r.p,d=dist(eye,r.p);
    if(!active&&(d<.49||!g.inside(x,y,z+.94,1.54)))continue;
    if(g.space<370000||!active&&d>11){
@@ -229,7 +263,7 @@ function makeJianzi(g){
 }
 makeJianzi.floor=(x,y,h)=>{
  if(h>1.05||x<147||x>156.6||y<10.6||y>17.9)return;
- if(Math.hypot(x-151.55,y-15.98)<.57)return null;
+ if(Math.hypot(x-151.55,y-15.98)<.57&&makeJianzi.teacher34?.()!==false)return null;
  if(y>=11.47)return .52;
  return y>=11.12?.393:y>=10.77?.28:.11
 };

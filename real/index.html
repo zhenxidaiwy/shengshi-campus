@@ -384,8 +384,24 @@ body:not(.play9) #near14,body.chat11 #invite14,body.camera9 #invite14,body:has(#
  .reel14 .sceneName14 span{display:none}.reel14 .sceneName14 strong{font-size:16px}
 }
 @media(max-width:330px){.reel14 .sceneName14{display:none}}
-</style><link rel="stylesheet" href="camera.css?v=25"><link rel="stylesheet" href="real.css?v=27k"><link rel="stylesheet" href="lunch.css?v=32"><link rel="stylesheet" href="profile.css?v=33"><link rel="stylesheet" href="beat.css?v=33">
+</style><link rel="stylesheet" href="camera.css?v=25"><link rel="stylesheet" href="real.css?v=27k"><link rel="stylesheet" href="lunch.css?v=32"><link rel="stylesheet" href="profile.css?v=34"><link rel="stylesheet" href="beat.css?v=33">
 <style>
+#nightBar34{pointer-events:none;--moon:#ffe0a0;position:absolute;display:flex;align-items:center;gap:8px;left:26px;top:150px;padding:9px 13px 11px;color:var(--moon);background:#13282ee8;box-shadow:0 3px 14px #04152136;border:1px solid #d0e0d634;border-radius:14px;overflow:hidden;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+#nightBar34 span{color:#f5f3e7;border-left:1px solid #ffffff42;padding-left:9px}
+#nightBar34 i{position:absolute;bottom:0;left:0;width:var(--progress);height:3px;background:var(--moon)}
+#nightBar34[data-alert="1"]{background:#651f19ec;--moon:#ffd6b4;border-color:#ffaf82}
+#nightBar34[data-alert="2"]{--moon:#9bdfcb}
+body:not(.play9) #nightBar34,body.chat11 #nightBar34,body:has(#pop9:not([hidden])) #nightBar34{display:none}
+#campusClock #dayParts{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#campusClock #dayParts button{padding-inline:1px;font-size:13px;white-space:nowrap}
+#campusClock #dayParts button[aria-pressed="true"]{background:#f8d699;color:#1f3334}
+@media(max-width:930px){#nightBar34{left:12px;top:194px;gap:6px;font-size:12px;padding:7px 10px 9px;border-radius:11px}}
+@media(max-width:540px){#nightBar34{top:156px}#hud9 #nightBar34:not([hidden])~#notice9{top:205px}}
+@media(max-width:540px) and (orientation:portrait){
+ body:has(#near14:not([hidden])) #nightBar34{top:197px}
+ body:has(#near14:not([hidden])) #hud9 #nightBar34:not([hidden])~#notice9{top:240px}
+}
+@media(max-height:540px) and (orientation:landscape){#nightBar34{top:auto;bottom:10px;left:50%;transform:translateX(-50%);padding-block:4px 6px;font-size:11px;white-space:nowrap}}
 body:not(.play9) #profileEntry33,body.profileOn :is(#hud9,#invite14,#hint,#floorNav){display:none!important}
 body.play9 #invite14{max-width:calc(100vw - 24px)}
 #hud9 #act9[data-kick]{display:flex;gap:8px}
@@ -441,6 +457,10 @@ body.play9 #invite14{max-width:calc(100vw - 24px)}
  <button id="tag11" class="walk9" hidden></button>
  <article id="talk11" class="cream9" aria-label="校园对话" tabindex="-1" hidden></article>
  <div id="pop9" class="cream9" hidden></div>
+ <div id="nightBar34" hidden aria-label="夜巡挑战">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><path d="m17 2 1.3 3.7L22 7l-3.7 1.3L17 12l-1.3-3.7L12 7l3.7-1.3Z"/></svg>
+  <strong></strong><span></span><i></i>
+ </div>
  <div id="say9" hidden role="status"></div>
  <div id="notice9" hidden role="status"></div>
 </section>
@@ -478,4 +498,4 @@ body.play9 #invite14{max-width:calc(100vw - 24px)}
  <div class="proofFooter18"><p id="saveHint18" role="status"></p>
  <div class="proofActions18"><button id="share18" hidden>分享或存入相册</button><a id="download18" download>下载原图</a></div></div>
 </dialog>
-<script defer src="manifest.js?v=24"></script><script defer src="zones.js?v=30d"></script><script defer src="loader.js?v=27"></script><script defer src="batches.js?v=20"></script><script defer src="gym33.js?v=33"></script><script defer src="places.js?v=33"></script><script defer src="cycle.js?v=21"></script><script defer src="dial.js?v=21"></script><script defer src="course.js?v=30d"></script><script defer src="openings.js?v=24"></script><script defer src="tray.js?v=27p"></script><script defer src="lesson.js?v=30d"></script><script defer src="tread29.js?v=30d"></script><script defer src="gait29.js?v=30d"></script><script defer src="far29.js?v=30d"></script><script defer src="lunch.js?v=33"></script><script defer src="wardrobe.js?v=33"></script><script defer src="profile.js?v=33"></script><script defer src="beat.js?v=33"></script><script defer src="jianzi.js?v=33"></script><script defer src="app.js?v=33"></script></body></html>
+<script defer src="manifest.js?v=24"></script><script defer src="zones.js?v=30d"></script><script defer src="loader.js?v=27"></script><script defer src="batches.js?v=20"></script><script defer src="gym33.js?v=34"></script><script defer src="places.js?v=34"></script><script defer src="cycle.js?v=21"></script><script defer src="dial.js?v=34"></script><script defer src="course.js?v=30d"></script><script defer src="openings.js?v=24"></script><script defer src="tray.js?v=27p"></script><script defer src="lesson.js?v=30d"></script><script defer src="tread29.js?v=30d"></script><script defer src="gait29.js?v=30d"></script><script defer src="far29.js?v=30d"></script><script defer src="lunch.js?v=34"></script><script defer src="wardrobe.js?v=33"></script><script defer src="profile.js?v=34"></script><script defer src="beat.js?v=33"></script><script defer src="jianzi.js?v=34"></script><script defer src="patrol34.js?v=34"></script><script defer src="guard34.js?v=34"></script><script defer src="night34.js?v=34"></script><script defer src="dance34.js?v=34"></script><script defer src="grounds34.js?v=34"></script><script defer src="friends34.js?v=34"></script><script defer src="app.js?v=34"></script></body></html>

@@ -49,11 +49,24 @@ body.profileOn :is(#invite14,#hud9,#hint,#floorNav){visibility:hidden!important}
  color:#fffaf0;font-size:16px;min-height:42px;touch-action:manipulation
 }
 #profile33 form input::placeholder{color:#c4d0d1}
-#profile33 :is(.counts33,.best33){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
-#profile33 :is(.counts33,.best33)>div{display:grid;text-align:center;gap:1px}
-#profile33 :is(.counts33,.best33)>div+div{border-left:var(--line33)}
-#profile33 :is(.counts33,.best33) strong{font-weight:550;font-size:17px;line-height:1.35}
+#profile33 :is(.counts33,.best33,.nightStats34){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+#profile33 :is(.counts33,.best33,.nightStats34)>div{display:grid;text-align:center;gap:1px}
+#profile33 :is(.counts33,.best33,.nightStats34)>div+div{border-left:var(--line33)}
+#profile33 :is(.counts33,.best33,.nightStats34) strong{font-weight:550;font-size:17px;line-height:1.35}
 #profile33 .call33{margin:4px 0;padding:14px;border-radius:14px;background:linear-gradient(120deg,#39756d52,#0c222b66);border:var(--line33)}
+#profile33 .night34{
+ margin:0 0 10px;padding:13px 14px;border:var(--line33);border-radius:14px;
+ background:linear-gradient(120deg,#50649347,#10203270)
+}
+#profile33 .night34 h3,#profile33 .award34{display:flex;align-items:center;gap:6px}
+#profile33 .nightStats34{margin:11px 0 13px}
+#profile33 .nightStats34 strong{font-size:15px;overflow-wrap:anywhere}
+#profile33 .nightStats34 small{font-size:12px;letter-spacing:0}
+#profile33 .award34{padding-top:10px;border-top:var(--line33);justify-content:space-between}
+#profile33 .award34 strong{font-weight:550}
+#profile33 .award34 span{background:#ffffff14;color:#c2d2db;border-radius:9px;font-size:12px;padding:2px 8px;white-space:nowrap}
+#profile33 .night34[data-unlocked=true] .award34 span{background:#f3d29d;color:#142b30;font-weight:650}
+#profile33 .night34>small{display:block;line-height:1.45}
 #profile33 [data-do=xie]{width:100%}
 #profile33 dl{display:grid;grid-template-columns:1fr auto;gap:7px 10px;padding:12px 2px 15px;font-size:13px;color:#cadae0}
 #profile33 dd{text-align:right;color:#ffe2b9}
@@ -110,7 +123,7 @@ body.profileOn :is(#invite14,#hud9,#hint,#floorNav){visibility:hidden!important}
  #profile33 .top33{padding:7px 10px;gap:3px}
  #profile33 nav button{font-size:13px}
  #profile33 .friends33>:is(div,button){gap:9px}
- #profile33 .call33{padding:10px}
+ #profile33 :is(.call33,.night34){padding:10px}
  #profile33 .gear33{gap:4px;margin:5px 0 8px}
  #profile33 .gear33 button{font-size:11px;min-height:48px;padding-block:4px;gap:4px}
  #profile33 .gear33 svg{height:20px;width:20px}

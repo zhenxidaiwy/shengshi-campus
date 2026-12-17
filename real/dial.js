@@ -23,7 +23,7 @@ function makeCampusDial(time,apply,resume) {
  <div class="nudge"><button data-delta="-15" aria-label="提前十五分钟">−15 分</button><span id="clockWait" aria-live="polite"></span><button data-delta="15" aria-label="推后十五分钟">+15 分</button></div></div>
  <div class="clockSide options">
  <div id="seasons">${['春','夏','秋','冬'].map((v,i)=>'<button data-season="'+i+'">'+v+'</button>').join('')}</div>
- <div id="dayParts">${['清晨','午间','日落','夜晚'].map((v,i)=>'<button data-slot="'+[390,730,1060,1215][i]+'">'+v+'</button>').join('')}</div>
+ <div id="dayParts">${['清晨','午间','日落','夜晚','就寝','夜巡'].map((v,i)=>'<button data-slot="'+[390,730,1060,1215,1320,1350][i]+'">'+v+'</button>').join('')}</div>
  <div class="forecastTitle"><b>天气预报</b><span id="nowText"></span></div>
  <div id="forecast"></div><div id="surfaceStatus"><div id="ground20"></div><div id="cover20"></div></div>
  <div class="clockFoot"><button id="flow" aria-pressed="false">暂停时间</button><button id="clockApply">确认等待</button></div>
@@ -49,10 +49,11 @@ function makeCampusDial(time,apply,resume) {
   $('#clockWait').textContent=dt?(Math.floor(dt/60)?Math.floor(dt/60)+' 小时 ':'')+(dt%60?dt%60+' 分':''):'当前时刻';
   $('#nowText').textContent='现在 '+fmt(start);
   $('#forecast').innerHTML=forecast(target,season).map(([t,k],i)=>'<button data-forecast="'+t+'" '+(t>=start+1440?'disabled':'')+'><span>'+(i===0?'所选时刻':(Math.floor(t/1440)>Math.floor(start/1440)?'明天 ':'')+fmt(t))+'</span><b>'+states[k]+'</b></button>').join('');
+  for(const b of dialog.querySelectorAll('[data-slot]'))b.setAttribute('aria-pressed',String(+b.dataset.slot===a));
   for(const b of dialog.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(+b.dataset.season===season));
   const flow=$('#flow');flow.textContent=locked?'继续流逝':'暂停时间';flow.setAttribute('aria-pressed',String(locked));
   $('#clockApply').textContent=dt?(tomorrow?'等到明天 ':'等待至 ')+fmt(target):'确认';
-  $('#clockTip').textContent=locked?'确认后时钟和地面积累暂停，雨雪仍会落下。':season===3?'冬季包含想象中的广州初雪。':'拖动指针或点选预报，可等待近 24 小时。';
+  $('#clockTip').textContent=a===1320?'22:00 就寝铃 · 打开环境音可听见铃声。':a===1350?'22:30 开始巡逻 · 快进会中断室外挑战。':dt&&(start%1440>=1350||start%1440<360)?'确认快进将中断本次夜巡挑战。':locked?'确认后时钟和地面积累暂停，雨雪仍会落下。':season===3?'冬季包含想象中的广州初雪。':'拖动指针或点选预报，可等待近 24 小时。';
  }
  function select(t){
   const next=Math.max(start,Math.min(start+1439,t));

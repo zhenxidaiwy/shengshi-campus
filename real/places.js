@@ -85,10 +85,14 @@ const CampusPlaces=(()=>{
  chains.push(['staff','xieStep','xie']);
  add('gymEast','第一体育馆 · 东门','festival',[70,-37.4,.16],1,'一体 正门 东正门 玻璃门',Math.PI/2);
  add('gymDeck','第一体育馆 · 二楼看台','festival',[39,-17.8,5.151],2,'一体 室内侧梯 楼梯 观赛廊',Math.PI);
+ add('gymStage','第一体育馆 · 二楼飘台','festival',[65.94,-32.94,4.78],2,'一体 牌匾下 街舞社排练 平台 阳台 室内侧梯 前庭 楼梯',Math.PI+.034);
+ add('gymFoyer','第一体育馆 · 前庭','festival',[60.57,-37.4,.24],1,'一体 门厅 楼梯',0);
  Object.assign(nodes,{gymApproach:[66,-60,.047],gymTurn:[65,-58.5,.047],gymPath:[64,-50.5,.047],
-  gymFoyer:[59.85,-37.4,.24],gymFoot:[59.85,-34,.24],gymLanding:[59.85,-28.3,2.6955],
-  gymTop:[59.85,-22.7,5.151],gymGallery:[59.85,-17.8,5.151]});
- chains.push(['shop_dorm4','gymApproach','gymTurn','gymPath','gymEast','gymFoyer','gymFoot','gymLanding','gymTop','gymGallery','gymDeck']);
+  gymFoot:[60.57,-31.66,.24],gymLanding:[60.57,-25.68,2.51],gymBend:[57.72,-25.68,2.51],
+  gymTop:[57.72,-32.94,4.78],gymDoor:[61.55,-32.94,4.78],gymConnector:[55.12,-32.94,4.78],
+  gymGallery:[55.12,-17.8,5.151]});
+ chains.push(['shop_dorm4','gymApproach','gymTurn','gymPath','gymEast','gymFoyer','gymFoot','gymLanding','gymBend','gymTop','gymDoor','gymStage'],
+  ['gymTop','gymConnector','gymGallery','gymDeck']);
  names.west=['第二体育馆入口','二体 体育馆 外梯'];
  names.basket[1]+=' 二体 篮球馆';
  names.badminton[1]+=' 二体';

@@ -16,7 +16,11 @@ const CampusFile33=(()=>{
  const bound=(n,lim)=>Number.isFinite(n)&&Math.abs(n)<=lim;
  const validName=n=>typeof n==='string'&&n===n.trim()&&[...n].length<=12&&!/[<>\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(n);
  const sports=['basketball','badminton'],chapters=Object.keys(choices);
+ const defaultNight=Object.freeze({credits:100,caught:0,best:0,unlocked:false});
  const validators={
+  night:v=>object(v,Object.keys(defaultNight))&&Object.keys(v).length===4&&
+   integer(v.credits)&&v.credits<=100&&Number.isSafeInteger(v.caught)&&v.caught>=0&&
+   integer(v.best)&&v.best<=450&&typeof v.unlocked==='boolean',
   stamps:v=>Array.isArray(v)&&v.length<=tasks.length&&new Set(v).size===v.length&&v.every(k=>tasks.includes(k)),
   memories:v=>object(v,memories)&&Object.values(v).every(n=>n===true),
   reunion:v=>object(v,[...chapters,...sports])&&Object.entries(v).every(([k,item])=>
@@ -89,7 +93,8 @@ const CampusFile33=(()=>{
     o.look[slot]=id;write();return true
    },
    bond(id,n){const v=gain(id,n);if(v)write();return v},
-   read:k=>own(validators,k)?copy(o.progress[k]):undefined,
+   // Existing backups can omit night. Opening one must not write to storage.
+   read:k=>own(validators,k)?copy(o.progress[k]??(k==='night'?defaultNight:undefined)):undefined,
    save(k,v){if(!own(validators,k)||!validators[k](v))return false;o.progress[k]=copy(v);return write()},
    backup:()=>JSON.stringify(o,null,2),
    restore:body=>write(parse(body,wardrobe),true)
@@ -140,6 +145,16 @@ function makeProfile(g){
    <button class="gold33" type="submit">创建档案</button>
   </form>
   <div class="counts33"></div>
+  <section class="night34" aria-labelledby="nightTitle34">
+   <div class="heading33">
+    <h3 id="nightTitle34"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 12 12Z"/><path d="m17 2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg>夜巡记录</h3>
+    <small>22:30 至次日 06:00</small>
+   </div>
+   <div class="nightStats34"></div>
+   <div class="award34"><strong>不回宿舍不被发现</strong><span></span></div>
+   <p>连续在室外漫游超过 3 个游戏小时，且没被发现，即可解锁。快进、传送或进屋会中断计时，暂停时不计时。</p>
+   <small>每次被发现扣 1 学分，最低为 0。仅限游戏，与现实无关。</small>
+  </section>
   <div class="call33">
    <h3>五人踢毽子</h3><p>乐学楼架空层 · 和谢级长、三位同学围成一圈。跟着节拍点屏幕或按空格接毽。</p>
    <div class="best33"></div>
@@ -183,6 +198,13 @@ function makeProfile(g){
   caption('遇见的人',CampusFile33.friends.filter(k=>memories[k]).length+' / 6',counts);
   caption('再遇省实',CampusFile33.chapters.filter(k=>reunion[k]).length+' / 11',counts);
   caption('最高分',j.rounds?j.best:'—',best);caption('最高连击',j.rounds?j.combo:'—',best);caption('合踢场次',j.rounds,best);
+  const night=data.read('night'),stats=q('.nightStats34');
+  stats.replaceChildren();
+  caption('当前学分',night.credits+' / 100',stats);
+  caption('被发现',night.caught+' 次',stats);
+  caption('最长未被发现',night.best+' 分钟',stats);
+  q('.night34').dataset.unlocked=String(night.unlocked);
+  text('.award34 span',night.unlocked?'已解锁':'未解锁');
   const fastest=Math.min(...Object.values(lunch));
   item('dt','冲饭堂 · 个人最快',dl);item('dd',Number.isFinite(fastest)?fastest.toFixed(1)+' 秒':'暂无记录',dl);
   for(const [id,name] of [['basketball','篮球对战'],['badminton','羽毛球对战']]){

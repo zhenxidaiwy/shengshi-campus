@@ -158,7 +158,8 @@ function makeLunch(g){
  const display=s=>{view.innerHTML=s;view.hidden=false;view.dataset.state=state;delete view.dataset.seated};
  const sec=s=>s.toFixed(1)+' 秒';
  const background=Array.from({length:18},(_,id)=>({id,face:id%4,phase:id*2.13,size:.93+(id*7%11)*.009}));
- const stand=[[104.8,37.1,2.5],[105.8,36.3,.7],[84,36,-1],[64.25,3.2,1],[19.6,-77,-2],[-33,-144,1],[110.8,43,1.2],[108.2,55.9,2.34],[107.25,55.98,-1.3]];
+ const passers=makePassers34(g);
+ let waitClock34=0;
  function meet(r,d){
   if(d>35){r.left=true;return}
   if(r.fit==null||r.left&&d<32){
@@ -437,8 +438,11 @@ function makeLunch(g){
   if(!state){
    if(walkOut&&(g.walker[2]<3.3||g.walker[2]>4.95||C.dist(g.walker,[157.4,21])>22))walkOut=false;
    for(const f of g.locals||[])if(f.uniform21&&C.dist(g.walker,[f.x,f.y])>32)f.uniform21.left=true;
-   for(let i=9;i<background.length;i++)if(C.dist(g.walker,C.at(0,0))>32)background[i].left=true;
-   openDoors(dt);g.tick(dt);return
+   if(C.dist(g.walker,C.at(0,0))>32){
+    for(let i=9;i<background.length;i++)background[i].left=true
+   }
+   waiting34(background,waitClock34+=dt,dt,g.minute34);
+   passers.step(dt);openDoors(dt);g.tick(dt);return
   }
   if(paused)return;
   if(state==='kit'){
@@ -562,7 +566,14 @@ function makeLunch(g){
    r.rendered=g.time
   }
   const size=r.size||.97,t=r.phase,fit=r.fit??0;
-  const gait=motion>0?CampusGait.solve(r,x,y,h,a,r.queueAt?1:motion,tread29,!!r.queueAt):null;
+  const gait=motion>0?CampusGait.solve(r,x,y,h,a,r.queueAt&&heat?1:motion,tread29,!!r.queueAt||r.walk34):null;
+  if(gait&&!heat&&(r.walk34||r.queueAt)){
+   // A walk keeps a supporting foot; the running rig otherwise has two
+   // short airborne intervals. Move the pelvis and both legs together.
+   const lift=Math.min(gait.legs[0].clearance,gait.legs[1].clearance);
+   gait.z-=lift;
+   for(const leg of gait.legs){leg.ankle-=lift;leg.clearance-=lift}
+  }
   const base=r.stage==='run'?tread29(x,y,h):h;
   const z=gait?gait.z:base+.001,lean=gait?gait.lean:0;
   const light=g.shade([.32,.316,.258]);
@@ -602,7 +613,8 @@ function makeLunch(g){
  function resident(p,i,x,y,z,a){
   const avatar=p.uniform21??={size:i===3?1.023:.955,phase:i,face:[0,0,0,2,0,1][i]};
   meet(avatar,C.dist(g.walker,[x,y]));
-  person(avatar,[x,y],z,a);
+  avatar.cycle=p.roam34?.cycle||0;avatar.walk34=true;
+  person(avatar,[x,y],z,a,p.roam34?.motion||0);
 
   return true
  }
@@ -667,8 +679,9 @@ function makeLunch(g){
   });
   if(C.dist(camera,C.at(0,-4))<30){
    g.part('lunchHall',-39.85,-156.6,.686,-pi/4);
-   const serving=[];
+   const serving=[],minute=dayMinute34(g.minute34);
    for(let q=0;q<3;q++){
+    if(!heat&&(minute<360+q*1.8||minute>=1337+q))continue;
     const a=C.at(C.position(q),-9.34);
     g.part('person2body',...a,.686,-pi/4,.953);
     g.part('person2head',...a,.686,-pi/4+.13*sin(g.time+q),.953,-.075+.092*sin(g.time*2+q),0,0,1.45);
@@ -679,7 +692,7 @@ function makeLunch(g){
     }
     const line=heat?heat.queue[q]:background.slice(9+q*3,9+q*3+[2,1,3][q]);
     line.forEach((r,i)=>{
-     if(r.id===-1)return;
+     if(r.id===-1||!heat&&r.gone34)return;
      if(!heat)meet(r,C.dist(camera,C.at(0,-4)));
      const dest=C.tail(q,i);
      const spot=r.queueAt||dest;
@@ -692,7 +705,7 @@ function makeLunch(g){
    for(const {r,spot,dist} of serving){
     const detail=dist<6.8&&dist>.46&&left>0;
     if(detail)left--;
-    person(r,spot,.686,r.queueDir??pi*.75,r.queueMoving?.445:0,!detail)
+    person(r,spot,.686,r.queueDir??pi*.75,heat?(r.queueMoving?.445:0):r.shuffle34||0,!detail)
    }
   }
   if((heat||walkOut)&&C.dist(camera,[157.4,21])<40){
@@ -714,11 +727,13 @@ function makeLunch(g){
    for(const r of heat.racers)if(r.stage==='run')person(r,r.p,r.h,r.face29??r.dir,r.drive29||0)
   }else{
    if(g.groupPhoto)return; // Leave the seven-person portrait free of background students.
-   for(let i=0;i<stand.length;i++){
-    const [x,y,a]=stand[i],r=background[i];meet(r,C.dist(camera,[x,y]));
-    if(C.dist(camera,[x,y])>34)continue;
-    const h=g.allowed(x,y,.2);
-    if(h!=null)person(r,[x,y],h,a+.056*sin(g.time*.7+i))
+   for(const r of passers.rows){
+    if(!r.p||r.gone34)continue;
+    const d=C.dist(camera,r.p);
+    meet(r,d);
+    if(d>34)continue;
+    const sway=r.motion<.1?.106*sin(g.time*1.27+r.phase):0;
+    person(r,r.p,r.h,r.a+sway,r.motion,d>9)
    }
   }
  }
@@ -770,4 +785,185 @@ function makeLunch(g){
   get classOn(){return !!heat||walkOut},
   get airHeight(){return air},get energy(){return energy},get impact(){return bumped},get sprint(){return boost>0},
   get choosing(){return state==='choose'},get active(){return !!state},get running(){return !paused&&['run','queue','balance'].includes(state)}}
+}
+
+// The campus clock advances one minute per second, but a confirmed clock
+// jump may span hours without any simulation steps. Only free-roam actors
+// own a shift. The race and its queues are independent of this timetable.
+function dayMinute34(t){
+ return Number.isFinite(t)?(t%1440+1440)%1440:840
+}
+function shift34(r,minute,start,end){
+ const now=dayMinute34(minute),closing=now>=1320+end;
+ const skipped=minute-r.lastMinute34>2;
+ r.lastMinute34=minute;
+ // Settle a skipped overnight interval directly. At normal speed each
+ // actor walks the whole route to the exit before being retired.
+ if(now<360+start||now>=1380||closing&&skipped&&now>=1320+end+32){
+  r.gone34=true;r.leaving34=false
+ }else if(!closing){
+  if(r.gone34&&skipped&&now>=360+start+8){
+   // An entire return trip can also fit into a morning time skip.
+   r.gone34=false;r.arrival34=false;r.queueAt=null;r.left=true
+  }
+  r.leaving34=false
+ }else if(!r.gone34){
+  r.leaving34=true
+ }
+ return r.gone34&&!closing&&now>=360+start
+}
+
+// Paths measured against paths.bin and the non-foliage channel of sky.bin.
+// The first stretch of every lane is sheltered. The number before the
+// points is the length that can be paced there without stepping into rain.
+function makePassers34(g){
+ const C=LunchCourse;
+ const paths=[
+  [10,[[101.2,37.9],[106,38.7],[113.2,38.8]]],
+  [23.6,[[104,35.1],[108,36],[117,35.9],[129.6,36.3],[131.4,36.7]]],
+  [9.1,[[84,36],[77.5,35.6],[73.12,36],[66,35.8]]],
+  [0,[[64.25,-7.68],[64.25,3.2],[63,7]]],
+  [0,[[-15.76,-66.8],[-0.12,-77],[19.6,-77]]],
+  [0,[[-35.96,-150.12,.686],[-35.04,-150.12,.54],[-33,-144],[-29,-141]]],
+  [17.1,[[110.8,43],[116.92,41.64],[129.16,41.64],[133.5,41.85]]],
+  [8.8,[[108.2,55.9],[111.6,53.86],[111.6,47.74]]],
+  [13.7,[[88.95,42.3],[73.31,39.58],[66,39.5]]],
+  [0,[[154.68,-56.45],[158.08,-52.37],[162.84,-49.65],[171,-40.81],[171,-39.45]]],
+  [0,[[120.04,-25.7],[118,-39.98],[117,-45]]],
+  [0,[[40.66,-142.12],[39.98,-141.44],[33.18,-119]]],
+  [1,[[70.3,-122.301],[68.35,-122.301],[61.55,-122.3]]],
+  [0,[[108.6,-101.81],[109.28,-101.13],[112,-96.37],[116,-94]]],
+  [0.8,[[-137.26,13.22],[-133.86,15.26],[-131.14,14.58],[-130.46,14.58],[-125.7,11.855]]],
+  [2.2,[[165.4,49.34],[164.04,49.34],[163.36,48.66],[162.68,40.5]]],
+  [0.8,[[147.72,13.3,0.52],[148.03,10.45],[150,6],[156,4]]],
+  [0,[[-3.08,62.6],[-4.44,62.6],[-19.4,63.28]]],
+  [0,[[8.4,18.34],[8.4,11.54],[7.5,6]]],
+  [3,[[68.67,87.93],[69.35,87.93],[75.47,87.93]]],
+  [4.6,[[144,66.62],[144,70.7],[146.04,72.74]]],
+  [0,[[102.56,59.48,3.83],[102.56,72.4],[104,77]]],
+  [0,[[-18.08,-65.2],[-31,-51.6],[-31,-38]]],
+  [0,[[169.78,12.5,0.515],[174.54,7.74]]],
+  [0,[[63.87,-67.13],[61.145,-81.41],[62,-86]]],
+  [19,[[31,-24],[25,-35],[21,-44]]]
+ ];
+ const rows=paths.map(([cover,line],i)=>{
+  const marks=[0];
+  for(let j=1;j<line.length;j++)marks.push(marks[j-1]+C.dist(line[j-1],line[j]));
+  const length=marks.at(-1),phase=i*2.13;
+  return {i,line,marks,length,cover,phase,face:i%4,size:.93+(i*7%11)*.009,
+   wait:0,dir:i%2?1:-1,motion:0,walk34:true,pace:1.06+.05*(i*3%8),turns:0,
+   s:length*(.29+.63*((i*17+5)%29)/29),h:line[0][2]??.2}
+ });
+ function sample(r,s){
+  let j=1;
+  while(j<r.marks.length-1&&r.marks[j]<s)j++;
+  const a=r.line[j-1],b=r.line[j],t=(s-r.marks[j-1])/(r.marks[j]-r.marks[j-1]);
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+ }
+ const turn=(a,b,step)=>a+Math.max(-step,Math.min(step,Math.atan2(Math.sin(b-a),Math.cos(b-a))));
+ function edge(r){
+  return r.dir<0?0:r.damp?r.cover:r.length
+ }
+ function step(dt){
+  // Keep simulating when a walker is off screen. A camera turn or a visit
+  // to another district must not reset a gathering or relocate anyone.
+  const wet=g.rain34||0,w=g.walker;
+  for(const r of rows){
+   const returning=shift34(r,g.minute34,(r.i*13)%21,(r.i*7)%18);
+   if(r.gone34&&!returning)continue;
+   if(returning){
+    r.gone34=false;r.dir=1;r.s=0;r.wait=0;r.motion=0;r.p=null;
+    r.h=r.line[0][2]??.2;r.left=true
+   }
+   if(!r.p){
+    r.p=sample(r,r.s);
+    r.h=g.allowed(...r.p,r.h,true)??r.h;
+    const next=sample(r,r.s+r.dir*.05);
+    r.a=Math.atan2(r.p[0]-next[0],next[1]-r.p[1])
+   }
+   const damp=wet>(r.damp?.048:.12);
+   if(damp!==r.damp){
+    if(damp){
+     r.wait=.09+.08*(r.i%5);
+     if(r.s>r.cover)r.dir=-1
+    }else if(r.damp){
+     r.dir=1;r.wait=.3+.26*(r.i%9)
+    }
+    r.damp=damp
+   }
+   if(r.leaving34){
+    r.dir=-1;r.wait=0;
+    if(r.s<.001){r.gone34=true;r.leaving34=false;continue}
+   }
+   const to=edge(r),left=Math.abs(to-r.s);
+   const seeking=r.damp&&r.s>r.cover+.008;
+   const fast=seeking&&!(g.roof34?.(r.p[0],r.p[1],r.h+1.55));
+   const pace=fast?r.pace*2.24:r.pace*(r.leaving34?1.18:r.damp?.72:1);
+   r.wait=Math.max(0,r.wait-dt);
+   let advance=0;
+   if(left<.001){
+    if(!r.wait){
+     r.dir*=-1;r.turns++;
+     r.wait=(r.damp?2.2:.44)+(.5+.5*Math.sin(r.turns*5.73+r.i*2.75))*(r.damp?4.6:1.9)
+    }
+    const face=sample(r,Math.max(0,Math.min(r.length,r.s+r.dir*.83)));
+    const bearing=Math.atan2(r.p[0]-face[0],face[1]-r.p[1])+.21*Math.sin(g.time*1.2+r.phase);
+    r.a=turn(r.a,bearing,dt*1.65)
+   }else if(!r.wait){
+    const ds=Math.min(left,dt*pace,r.i===16||r.i===5?.18:Infinity);
+    const p=sample(r,r.s+r.dir*ds),dist=C.dist(r.p,p);
+    const target=Math.atan2(r.p[0]-p[0],p[1]-r.p[1]);
+    r.a=turn(r.a,target,dt*7.4);
+    const h=g.allowed(...p,r.h,true);
+    // Wait instead of intersecting the bear or entering a newly blocked path.
+    const yieldTo=(x,y,z)=>Math.abs(r.h-z)<1.45&&Math.hypot(p[0]-x,p[1]-y)<.62&&
+      Math.hypot(p[0]-x,p[1]-y)<Math.hypot(r.p[0]-x,r.p[1]-y);
+    if(h!=null&&Math.abs(h-r.h)<.262&&Math.cos(target-r.a)>.53&&!yieldTo(...w)&&
+       !g.locals?.some(q=>yieldTo(q.x,q.y,q.z))){
+     r.s+=r.dir*ds;r.p=p;r.h=h;advance=dist;
+     CampusGait.walk(r,dist,...p,!fast)
+    }
+   }
+   r.walk34=!fast;
+   r.motion+=Math.max(-dt*6,Math.min(dt*7,(advance>.001?1:0)-r.motion))
+  }
+ }
+ return {step,rows}
+}
+
+// While the counters are open in free roam, a short forward step travels
+// down each line after a pause. This never updates the race's queue or clock.
+function waiting34(people,t,dt,minute){
+ const C=LunchCourse;
+ for(let q=0;q<3;q++){
+  for(let j=0;j<[2,1,3][q];j++){
+   const r=people[9+q*3+j];
+   // Empty the tail first. In the morning the first pupil enters first,
+   // so those moving through the hall do not walk through a stationary line.
+   const returning=shift34(r,minute,q*1.8+j*2.4,q*1.8+([2,1,3][q]-1-j)*2.4);
+   if(r.gone34&&!returning)continue;
+   const entrance=C.at(C.position(q),1.91);
+   if(returning){r.queueAt=entrance;r.gone34=false;r.arrival34=true;r.left=true}
+   const phase=(t+q*1.52-j*.34+5)%(6.2+q*.38);
+   const f=Math.min(1,Math.max(0,(phase-1)*1.44))-Math.min(1,Math.max(0,(phase-3.8)*1.19));
+   const v=.29*(1-f),u=.08*Math.sin(t*.94+r.phase);
+   const next=C.at(C.position(q)+u,-7.33+.83*j+v);
+   if(r.leaving34||r.arrival34){
+    const goal=r.leaving34?entrance:next;
+    const prev=r.queueAt||next,d=C.dist(goal,prev);
+    if(d<.018){
+     r.gone34=r.leaving34;r.arrival34=r.leaving34=false;
+     r.shuffle34=0;continue
+    }
+    const ds=Math.min(d,dt*1.39);
+    r.queueAt=prev.map((x,i)=>x+(goal[i]-x)*ds/d);
+    r.queueDir=Math.atan2(prev[0]-goal[0],goal[1]-prev[1]);
+    r.shuffle34=1;CampusGait.walk(r,ds,...r.queueAt,true);continue
+   }
+   const d=r.queueAt?C.dist(next,r.queueAt):0;
+   if(d>0&&d<.17)CampusGait.walk(r,d,...next,true);
+   r.queueAt=next;r.queueDir=.75*Math.PI+.17*Math.sin(t*.87+r.phase);
+   r.shuffle34=d<.1*dt?0:Math.min(.52,d/Math.max(.002,dt))
+  }
+ }
 }
