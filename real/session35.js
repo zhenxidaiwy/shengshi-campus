@@ -1,4 +1,4 @@
-// Local encrypted accounts. Only account names and encryption envelopes appear in IndexedDB.
+// Shared vault for cloud and legacy local archives. Only account names and encryption envelopes appear in IndexedDB.
 // A page may unlock exactly one account. Switching starts a new document.
 const CampusSession35=(()=>{
  'use strict';
@@ -121,7 +121,7 @@ const CampusSession35=(()=>{
      if(!['create','login','restore'].includes(mode))throw Error('登录方式无效。');
      const imported=mode==='restore'?envelope(backup,'backup'):null;
      s.name=nameOf(imported?imported.name:name);
-     if(typeof password!=='string'||[...password].length<8||password.length>128||!password.trim())throw Error('请使用 8 至 128 个字符的独立口令。');
+     if(typeof password!=='string'||[...password].length<8||password.length>128||!password.trim())throw Error('请使用 8 至 128 个字符的独立密码。');
      s.previous=await repo.read(s.name);
      if(mode!=='login'&&s.previous!==undefined)throw Error('本机已有这个账号。请登录后再导入备份。');
      if(mode==='login'&&s.previous===undefined)throw Error('本机没有这个账号。');
@@ -130,7 +130,7 @@ const CampusSession35=(()=>{
      s.key=await derive(password,s.salt);password='';
      if(encrypted){
       let plain;
-      try{plain=await unwrap(s,encrypted)}catch{throw Error('口令不正确，或档案已损坏。')}
+      try{plain=await unwrap(s,encrypted)}catch{throw Error('密码不正确，或档案已损坏。')}
       if(imported)s.data.set(profile,plain);
       else s.data=new Map(JSON.parse(plain))
      }
@@ -148,9 +148,9 @@ const CampusSession35=(()=>{
    let tail;do{tail=s.tail;await tail}while(s.tail!==tail);
    if(s.issue)throw Error(s.issue)
   }
-  async function lock(discard=false){
+  async function lock(discard=false,beforeClose=null){
    const s=active();s.locked=true;
-   try{await flush(s)}catch(e){if(!discard){s.locked=false;throw e}}
+   try{await flush(s);if(beforeClose)await beforeClose()}catch(e){if(!discard){s.locked=false;throw e}}
    s.data.clear();s.key=null;current=null;retired=true
   }
   async function exportBackup(plain){
@@ -190,108 +190,81 @@ const CampusSession35=(()=>{
   if(bar){bar.hidden=false;bar.textContent=message}
   notify?.(message)
  }
+ let leaving=false;
+ function expired(message){
+  if(leaving)return;
+  window.onblur?.();
+  const dialog=document.createElement('dialog');
+  dialog.id='session35';dialog.setAttribute('aria-label','请重新登录');
+  dialog.innerHTML='<div class="entry35"><p class="school35">省实环游记 · 云存档</p><h1>请重新登录</h1>'+
+   '<p class="help35"></p><button class="enter35">返回登录</button><button class="export38">导出本页备份</button></div>';
+  dialog.querySelector('p.help35').textContent=message+' 本页已停止同步，不会覆盖其他设备上的存档。';
+  dialog.querySelector('.enter35').onclick=()=>location.reload();
+  dialog.querySelector('.export38').onclick=async()=>{
+   try{
+    const data=session.storage.getItem(profile);
+    if(!data)throw Error();
+    const file=await session.exportBackup(data),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([file],{type:'application/json'}));
+    a.download='省实环游记-离线备份.json';dialog.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   }catch{dialog.querySelector('p.help35').textContent='暂无可导出的档案。'}
+  };
+  dialog.oncancel=e=>e.preventDefault();
+  document.body.append(dialog);dialog.showModal();
+  for(const k of ['keydown','keyup'])window.addEventListener(k,e=>{
+   if(!['Enter','Tab',' '].includes(e.key))e.stopImmediatePropagation()
+  },true)
+ }
+ function changed(){
+  document.dispatchEvent(new Event('sync38'));
+  const bar=document.getElementById('saveIssue35');
+  if(!bar||!session?.cloud)return;
+  bar.hidden=!session.issue;bar.textContent=session.issue||''
+ }
  function start(begin){
   if(started)return;
   started=true;
-  const modal=document.createElement('dialog'),bar=document.createElement('div');
-  bar.id='saveIssue35';bar.hidden=true;bar.setAttribute('role','alert');
-  modal.id='session35';modal.setAttribute('aria-labelledby','loginTitle35');
-  modal.innerHTML='<div class="entry35"><div class="seal35" aria-hidden="true"></div>'+
-   '<p class="school35">省实环游记　·　荔湾校区</p><h1 id="loginTitle35">欢迎回到校园</h1>'+
-   '<div class="tabs35" role="group" aria-label="本机账号"><button data-mode="login">登录</button><button data-mode="create">新建账号</button></div>'+
-   '<form autocomplete="off" hidden>'+
-   '<label>本机账号<select name="existing"></select></label>'+
-   '<label>用户名<input name="user" maxlength="36" placeholder="取一个本机昵称" spellcheck="false" autocapitalize="off" autocomplete="off"></label>'+
-   '<label>本人加密备份<input type="file" name="backup" accept=".json,application/json"></label>'+
-   '<label>口令<input type="password" name="secret" autocomplete="off" maxlength="128" placeholder="至少 8 个字符"></label>'+
-   '<label>再输一次口令<input type="password" name="again" autocomplete="off" maxlength="128" placeholder="确认口令"></label>'+
-   '<p class="help35"></p><button type="submit" class="enter35">进入校园</button></form>'+
-   '<p class="msg35" role="status">正在读取本机账号…</p>'+
-   '<div class="other35"><button data-mode="restore" hidden>从加密备份恢复</button><button data-mode="guest">游客体验</button></div>'+
-   '<p class="privacy35">档案在本机加密保存，游客进度刷新后清除。<br>游戏聊天默认由云端 AI 回复，可切换为仅本机。</p></div>';
-  const q=k=>modal.querySelector(k),form=q('form'),fields=form.elements,msg=q('.msg35'),tabs=q('.tabs35');
-  tabs.hidden=true;
-  modal.addEventListener('cancel',e=>e.preventDefault());
-  document.body.append(modal,bar);
-  document.body.classList.add('awaitSession35');
-  modal.showModal();
-  let mode='',busy=false,repo=null;
-  function select(next){
-   mode=next;msg.textContent='';form.hidden=false;
-   for(const button of tabs.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
-   const visible={existing:mode==='login',user:mode==='create',backup:mode==='restore',secret:true,again:mode==='create'};
-   for(const [key,show] of Object.entries(visible)){
-    const f=fields.namedItem(key);
-    f.closest('label').hidden=!show;f.disabled=!show;f.required=show;
-    if(key!=='existing')f.value=''
-   }
-   fields.namedItem('secret').autocomplete=mode==='create'?'new-password':'off';
-   q('.help35').textContent=mode==='create'?'用户名会显示在本机登录列表。请使用独立口令，忘记后无法找回。':
-    mode==='restore'?'用导出时的口令恢复到新浏览器。已有账号请先登录，再从档案导入。':'共用设备上，请在「我的」中退出，并关闭其他已登录的游戏标签页。';
-   q('.enter35').textContent=mode==='create'?'创建并进入校园':mode==='restore'?'恢复账号并进入':'进入校园';
-   q('[data-mode=restore]').hidden=mode==='restore'
-  }
-  function block(value){
-   busy=value;
-   for(const b of modal.querySelectorAll('button'))b.disabled=value;
-   q('[data-mode=login]').disabled=value||!fields.namedItem('existing').length;
-   for(const i of form.querySelectorAll('input'))i.readOnly=value
-  }
-  async function enter(request){
-   if(busy)return;
-   block(true);msg.textContent='正在准备档案…';
-   try{
-    const field=k=>fields.namedItem(k);
-    const password=request==='guest'?'':field('secret').value;
-    if(request==='create'&&field('again').value!==password)throw Error('两次口令不同，请重新输入。');
-    const name=field(request==='login'?'existing':'user').value;
-    const file=field('backup').files[0];
-    if(request==='restore'&&(!file||file.size>maxFile))throw Error('请选择本人的加密备份。');
+  async function connect(options){
+   const {mode,repo,name,password,backup,ready}=options;
+   if(['login','create','migrate'].includes(mode)){
+    let journal;try{journal=window.localStorage}catch{}
+    session=await campusSync38({...options,vault,nameOf,crypto:window.crypto,notify:problem,changed,expired,journal})
+   }else{
     const local=vault(repo,window.crypto,problem);
-    await local.enter(request,name,password,request==='restore'?await file.text():'');
-    session=local
-   }catch(e){
-    msg.textContent=e.name==='Error'?e.message:'无法打开档案，请检查口令、备份和浏览器存储权限。';
-    block(false);return
-   }finally{
-    fields.namedItem('secret').value='';fields.namedItem('again').value=''
+    await local.enter(mode==='local'?'login':mode,name,password,backup);session=local
    }
-   form.reset();modal.close();modal.remove();document.body.classList.remove('awaitSession35');
-   // Do not reveal a previously signed-in page when returning via browser history.
-   window.addEventListener('pagehide',e=>{if(e.persisted)document.body.classList.add('locked35')});
-   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-   begin()
-  }
-  modal.onclick=e=>{
-   const b=e.target.closest('button[data-mode]');
-   if(!b||busy||b.disabled)return;
-   if(b.dataset.mode==='guest')enter('guest');
-   else if(repo)select(b.dataset.mode)
-  };
-  form.onsubmit=e=>{e.preventDefault();if(repo&&mode)enter(mode)};
-  (async()=>{
-   try{
-    if(!window.crypto?.subtle||!window.indexedDB)throw Error();
-    const db=await indexedStore(window.indexedDB),names=await db.names();
-    if(session||busy)return;
-    repo=db;
-    for(const name of names){
-     const option=document.createElement('option');option.textContent=option.value=name;fields.namedItem('existing').append(option)
+   ready();session.start?.();
+   // Attach last so game events (walk and night) can flush their final state first.
+   try{begin()}finally{
+    window.addEventListener('pagehide',e=>{
+     if(e.persisted)document.body.classList.add('locked35');
+     if(session.cloud&&!leaving){leaving=true;session.lock().catch(()=>{})}
+    });
+    window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+    if(session.cloud){
+     document.addEventListener('visibilitychange',()=>{
+      if(leaving)return;
+      if(document.hidden)session.flush().catch(()=>{});else session.check()
+     });
+     window.addEventListener('online',()=>session.check())
     }
-    tabs.hidden=false;select(names.length?'login':'create');block(false)
-   }catch{if(!session)msg.textContent='浏览器无法使用本机加密存储，可先以游客体验。'}
-  })()
+   }
+  }
+  campusEntry38({connect,indexedStore,problem,maxFile})
  }
  async function logout(discard=false){
-  await session.lock(discard);
+  leaving=true;
+  try{await session.lock(discard)}catch(e){leaving=false;throw e}
   document.body.classList.add('locked35');
   location.reload()
  }
- const api={start,logout,maxFile,get storage(){if(!session)throw Error('请先登录。');return session.storage},
+ const api={start,logout,maxFile,get cloud(){return !!session?.cloud},get status(){return session?.status||''},
+  get backupName(){return session?.backupName||session?.name||''},get storage(){if(!session)throw Error('请先登录。');return session.storage},
   get name(){return session?.name||''},get guest(){return session?.guest||false},get issue(){return session?.issue||''},
   onError(fn){notify=fn},flush:()=>session.flush(),
   exportBackup:body=>session.exportBackup(body),unpack:(body,own)=>session.unpack(body,own)};
- if(typeof module!=='undefined')module.exports={vault,indexedStore,maxFile};
+ if(typeof module!=='undefined')module.exports={vault,indexedStore,maxFile,nameOf};
  return Object.freeze(api)
 })();
 

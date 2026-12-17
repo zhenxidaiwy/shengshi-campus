@@ -68,7 +68,7 @@ const CampusFile33=(()=>{
    previous=storage().getItem(key);
    if(previous!==null)o=parse(previous,wardrobe)
   }catch{
-   issue=previous===null?'当前浏览器无法保存，请先导出备份。':'本机档案无法读取，已保留原文件。请导入有效备份。'
+   issue=previous===null?'当前无法保存，请先导出备份。':'档案无法读取，已保留原文件。请导入有效备份。'
   }
   function write(next=o,replace=false){
    if(!replace&&issue){
@@ -163,12 +163,12 @@ function makeProfile(g){
  <section data-pane="home">
   <div class="identity33">
     <span class="avatar33" aria-hidden="true"></span>
-    <div><h2></h2><small class="device33"></small></div>
+    <div><h2></h2><small class="device33" role="status"></small></div>
     <button data-do="rename">改名</button>
   </div>
-  <div class="sessionLine35" hidden><small></small><button data-do="logout">退出或切换</button></div>
+  <div class="sessionLine35"><small></small><button data-do="logout">退出登录</button></div>
   <form class="name33">
-   <input maxlength="24" autocomplete="off" aria-label="本机昵称，最多十二个字" placeholder="给自己起个昵称" spellcheck="false">
+   <input maxlength="24" autocomplete="off" aria-label="游戏昵称，最多十二个字" placeholder="给自己起个昵称" spellcheck="false">
    <button class="gold33" type="submit">创建档案</button>
   </form>
   <div class="counts33"></div>
@@ -207,9 +207,9 @@ function makeProfile(g){
   <input hidden type="file" accept=".json,application/json">
   <div class="confirm33" hidden>
    <p></p>
-   <div class="backup33"><button data-do="cancel">取消</button><button data-do="restore" class="gold33">替换本机档案</button></div>
+   <div class="backup33"><button data-do="cancel">取消</button><button data-do="restore" class="gold33"></button></div>
   </div>
-  <p class="backupHint35">只保存在当前浏览器。换设备或清除数据前请导出备份。备份包含最近 50 条游戏聊天记录，请妥善保管。</p>
+  <p class="backupHint35"></p>
  </section>
  <section data-pane="look" hidden>
   <div class="heading33"><h3>校服与运动服</h3><button data-do="turn">转身看看</button></div>
@@ -228,14 +228,32 @@ function makeProfile(g){
  const text=(sel,v)=>q(sel).textContent=v;
  const item=(tag,t,parent)=>{const e=document.createElement(tag);e.textContent=t;parent.append(e);return e};
  const caption=(label,value,parent)=>{const row=item('div','',parent);item('strong',value,row);item('small',label,row)};
+ const logoutLabel=session.guest?'结束体验':'退出登录';
+ const archive=session.cloud?'云端档案':'本机档案';
+ let lastIssue='';
+ function syncStatus(){
+  const status=session.guest?'游客体验':session.cloud?session.status||'云端档案':'本机档案 · 加密保存';
+  text('.device33',data.issue?'进度未保存':session.issue||status);
+  if(lastIssue&&q('.status33').textContent===lastIssue)text('.status33',session.issue||data.issue);
+  lastIssue=session.issue
+ }
+ // Update just the status so a background save never interrupts nickname editing.
+ if(session.cloud)document.addEventListener('sync38',syncStatus);
+ function account(){
+  const user=session.cloud?'云端账号':'本机账号';
+  text('.sessionLine35 small',session.guest?'退出或刷新后，进度将清空。':user+' '+session.name+' · 已登录');
+  text('[data-do=logout]',logoutLabel);
+  text('[data-do=restore]','替换'+archive);
+  q('.export35').hidden=session.guest;
+  const original=session.cloud&&session.backupName&&session.backupName!==session.name?'备份仍使用原本机账号名「'+session.backupName+'」。':'';
+  const tip=session.cloud?'换设备时，先退出登录，再到新设备登录即可。登录页的备份恢复只会创建本机档案。':'本机档案不与云端同步。换设备前请导出备份，在新设备上用原密码恢复。';
+  text('.backupHint35',session.guest?'本次进度和聊天仅保留在这个页面。':tip+original+'加密备份含最近 50 条聊天。旧版明文档案只导入非社交进度。')
+ }
+ account();
  function home(){
   const o=data.data,j=o.jianzi,{stamps=[],memories={},reunion={},lunch={}}=o.progress;
   text('h2',o.name||'木棉仔');
-  text('.device33',data.issue||session.issue?'本页档案':session.guest?'游客体验':'本机档案 · 加密保存');
-  q('.sessionLine35').hidden=false;
-  text('.sessionLine35 small',session.guest?'游客 · 退出或刷新会清除进度':'本机账号 '+session.name+' · 无云同步');
-  q('.export35').hidden=session.guest;
-  text('.backupHint35',session.guest?'本次进度和聊天仅保留在这个页面。':'加密备份包含最近 50 条聊天。换设备时，在登录页用备份和原口令恢复。旧版明文档案只导入非社交进度。')
+  syncStatus();
   q('[data-do=rename]').hidden=!o.name;nameForm.hidden=!!o.name;nameBox.value=o.name;
   text('form button','保存昵称');
   const counts=q('.counts33'),best=q('.best33'),dl=q('dl');
@@ -372,7 +390,7 @@ function makeProfile(g){
   try{
    await session.logout()
   }catch{
-   button.disabled=false;button.textContent='退出或切换';
+   button.disabled=false;button.textContent=logoutLabel;
    tell(session.issue||'还有未保存的进度，请先导出备份。');
    if(window.confirm('此页进度未保存。选择取消后可以导出加密备份。确定放弃本页未保存的进度并退出吗？'))await session.logout(true)
   }
@@ -389,7 +407,7 @@ function makeProfile(g){
    if(request!==fileVersion)return;
    const o=CampusFile33.parse(body,wardrobe);
    pending=body;
-   text('.confirm33 p',(legacy?'这是未绑定账号的旧档案。现有好友及聊天会保留。':'')+'导入「'+(o.name||'木棉仔')+'」的档案（合踢 '+o.jianzi.rounds+' 场）会替换现有进度。建议先导出当前档案。');
+   text('.confirm33 p',(legacy?'这是未绑定账号的旧档案。现有好友及聊天会保留。':'')+'导入「'+(o.name||'木棉仔')+'」的档案（合踢 '+o.jianzi.rounds+' 场）会替换'+archive+'的现有进度。建议先导出当前档案。');
    q('.confirm33').hidden=false;
    q('[data-do=cancel]').focus();tell('')
   }catch{if(request===fileVersion)tell('备份无效或不属于当前账号。请使用本账号的加密备份或有效旧档。')}
@@ -397,7 +415,7 @@ function makeProfile(g){
  nameForm.onsubmit=e=>{
   e.preventDefault();
   if(!data.rename(nameBox.value.trim())){tell('昵称请用 1 至 12 个字。');nameBox.focus();return}
-  home();tell(data.issue||'已保存昵称和当前进度。')
+  home();tell(data.issue||session.issue||'昵称已更新。')
  };
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  dialog.onclick=e=>{
@@ -430,7 +448,7 @@ function makeProfile(g){
    case 'cancel':cancel();tell(data.issue);break;
    case 'restore':
     if(!pending||session.guest||session.issue)return;
-    if(!data.restore(pending)){tell('导入未完成。浏览器无法保存，请检查存储设置。');return}
+    if(!data.restore(pending)){tell(session.issue||'导入未完成，当前档案无法保存。');return}
     cancel();g.change(look());g.imported();home();tell('已恢复备份。');g.request();break
   }
  };

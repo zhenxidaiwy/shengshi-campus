@@ -279,7 +279,7 @@ const makeSocial35=(()=>{
    gender='';
    const roles=['boy','girl'].map((k,i)=>'<button data-action="'+k+'" type="button" aria-pressed="false" '+(!i?'data-first':'')+'>'+avatar(k,true)+'<span class="s35check">'+icon('check')+'</span>'+(i?'女生':'男生')+'</button>').join('');
    return open('choose','选择木棉仔的性别','<div class="s35pick"><div class="s35eyebrow">省实环游记　·　新生档案</div><h2>木棉仔是……</h2>'+
-    '<div class="s35duo">'+roles+'</div><p class="s35note">选择游戏角色的性别，确认后记入本机档案。<br>'+hint+'</p>'+
+    '<div class="s35duo">'+roles+'</div><p class="s35note">选择游戏角色的性别，确认后记入当前档案。<br>'+hint+'</p>'+
     '<button type="button" class="s35main" data-action="confirm" disabled>确认选择</button></div>')
   }
   function meet(){
