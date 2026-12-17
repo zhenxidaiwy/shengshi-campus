@@ -49,8 +49,7 @@ body.lunchOn :is(#invite14,#hud9 #tag11,#top9,#right9,#emote9,#bottom9,#notice9,
 #lunch #linline{padding:15px 12px;width:max-content;max-width:94vw}
 #lpause{position:fixed;inset:0;background:#07212466;pointer-events:auto}
 #lunch #lpause .lcard{left:50%;translate:-50% -50%}
-body:has(#lunch:not([data-state=run])) #hud9 #joystick9{visibility:hidden}
-body:not(.lunchOn) #hud9 #joystick9{visibility:visible}
+body.lunchOn:has(#lunch:not([hidden]):not([data-state=run]):not([data-state=queue])) #hud9 #joystick9{visibility:hidden}
 @media(max-width:760px),(pointer:coarse){
  #lunch .pc{display:none}#lunch .touch{display:inline}
  #lunch .lcard{top:auto;bottom:max(15px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;padding:20px}
@@ -238,8 +237,7 @@ body.lunchOn:has(#lpause:not([hidden])) #joystick9{visibility:hidden!important}
 }
 
 /* All translation, including queueing, uses the same movement controls. */
-body:has(#lunch[data-state=queue]) #hud9 #joystick9{visibility:visible}
-body:has(#lunch[data-state=run][data-seated="1"]) #hud9 #joystick9{visibility:hidden}
+body.lunchOn:has(#lunch:not([hidden])[data-state=run][data-seated="1"]) #hud9 #joystick9{visibility:hidden}
 #lunch #interact30{
  position:absolute;bottom:max(11vh,95px);left:50%;translate:-50% 0;
  padding:13px 24px;min-width:142px;min-height:51px;color:#143633;

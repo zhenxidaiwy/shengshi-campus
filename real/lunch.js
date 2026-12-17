@@ -155,7 +155,7 @@ function makeLunch(g){
   }
  }
  const hash=s=>history.replaceState(null,'','#'+s);
- const display=s=>{view.innerHTML=s;view.hidden=false;view.dataset.state=state};
+ const display=s=>{view.innerHTML=s;view.hidden=false;view.dataset.state=state;delete view.dataset.seated};
  const sec=s=>s.toFixed(1)+' 秒';
  const background=Array.from({length:18},(_,id)=>({id,face:id%4,phase:id*2.13,size:.93+(id*7%11)*.009}));
  const stand=[[104.8,37.1,2.5],[105.8,36.3,.7],[84,36,-1],[64.25,3.2,1],[19.6,-77,-2],[-33,-144,1],[110.8,43,1.2],[108.2,55.9,2.34],[107.25,55.98,-1.3]];
@@ -208,7 +208,11 @@ function makeLunch(g){
   rise=cleared=rearOpen=0;frontOpen=1;gettingUp=backRoute=false;activity='';
   tracks=C.routes(0,upper,west).map(C.track);
   heat=makeHeat(way,Math.random,upper,west);checked=0;resetRun();crowd=C.crowd(heat.racers,g.allowed);
-  for(const r of heat.racers)r.h=g.allowed(...r.p,r.h)??r.h;
+  // Keep the narrow classroom aisle clear, then ease off in the corridor.
+  for(const r of heat.racers){
+   r.h=g.allowed(...r.p,r.h)??r.h;
+   r.cruisePace=r.pace*.60
+  }
   placeBear();
   display('<article class="lcard"><button class="lclose" aria-label="退出比赛" data-do="exit">×</button>'+
    '<div class="lmark"><i></i> 乐学楼 · 二楼教室</div><h2>下课冲饭堂</h2>'+
@@ -243,7 +247,8 @@ function makeLunch(g){
   // away. Leaving the timer must not move someone to a preset landing.
   walkOut=!!(restore&&heat&&upstairs&&g.walker[2]>3.7&&C.dist(g.walker,[157.4,21])<21);
   if(walkOut){frontOpen=1;rise=1;rearOpen=rearOpen===1?1:0;cleared=cleared===1?1:0}
-  state='';paused=false;resetRun();view.hidden=true;view.replaceChildren();document.body.classList.remove('lunchOn','orden21');
+  state='';paused=false;resetRun();view.hidden=true;delete view.dataset.state;delete view.dataset.seated;
+  view.replaceChildren();document.body.classList.remove('lunchOn','orden21');
   heat=null;g.reset();g.focus();
   if(restore)hash('walk-'+(C.dist(g.walker,C.at(0,0))<20?'hall':upstairs||g.walker[0]>134?'stairs':g.walker[1]>34?'roman':g.walker[1]<-72?'court':'festival'))
  }
@@ -453,6 +458,7 @@ function makeLunch(g){
   }
   heat.tick(dt,advance);
   for(const r of heat.racers)if(r.stage==='run'){
+   if(r.s>=r.route.marks[2])r.pace=r.cruisePace;
    const drive=r.drive29||0;
    r.drive29=clamp(drive+(r.moving?dt*9:-dt*6),0,1);
    const angle=r.face29??pi/2;
