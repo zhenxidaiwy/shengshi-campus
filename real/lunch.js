@@ -257,9 +257,7 @@ function makeLunch(g){
   const pos=heat.done.findIndex(r=>r.id===-1)+1,total=heat.player.meal;
   let best=total;
   try{
-   const scoreKey='real20.lunch30-'+(west?'west':'east')+(upper?'-stairs':'-best');
-   best=Math.min(total,Number(localStorage.getItem(scoreKey))||Infinity);
-   localStorage.setItem(scoreKey,best)
+   if(g.score)best=g.score(west,upper,total);
   }catch{}
   display('<article class="lcard"><div class="lmark"><i></i> 师生饭堂 · '+C.menu[heat.picked]+'</div>'+
    '<h2>第 '+pos+' 名端稳餐盘</h2><p>到档口时前面有 '+heat.player.ahead+' 人。'+(pos===1?'今天你是第一位！':'最快的是'+name[heat.done[0].id]+'，用时 '+sec(heat.done[0].meal)+'。')+'</p>'+

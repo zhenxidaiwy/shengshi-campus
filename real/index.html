@@ -384,10 +384,18 @@ body:not(.play9) #near14,body.chat11 #invite14,body.camera9 #invite14,body:has(#
  .reel14 .sceneName14 span{display:none}.reel14 .sceneName14 strong{font-size:16px}
 }
 @media(max-width:330px){.reel14 .sceneName14{display:none}}
-</style><link rel="stylesheet" href="camera.css?v=25"><link rel="stylesheet" href="real.css?v=27k"><link rel="stylesheet" href="lunch.css?v=32"></head><body><div id="curtain14" role="status" aria-live="polite">
+</style><link rel="stylesheet" href="camera.css?v=25"><link rel="stylesheet" href="real.css?v=27k"><link rel="stylesheet" href="lunch.css?v=32"><link rel="stylesheet" href="profile.css?v=33"><link rel="stylesheet" href="beat.css?v=33">
+<style>
+body:not(.play9) #profileEntry33,body.profileOn :is(#hud9,#invite14,#hint,#floorNav){display:none!important}
+body.play9 #invite14{max-width:calc(100vw - 24px)}
+#hud9 #act9[data-kick]{display:flex;gap:8px}
+#hud9 #act9[data-kick] strong:before{content:"谢级长 · ";font-weight:500}
+@media(max-width:360px){body.play9 #invite14 button{padding-inline:9px}body.play9 #invite14 svg{width:15px}#hud9 #act9[data-kick] strong:before{content:""}}
+@media(max-width:540px){body.play9 #near14:not([hidden]){font-size:12px;max-width:88vw}body.play9 #invite14 #profileEntry33{white-space:nowrap}}
+</style></head><body><div id="curtain14" role="status" aria-live="polite">
  <div id="intro14"><div class="letter14">广东实验中学　 /　 荔湾校区</div><div class="logo14">重返省实路一号</div><div class="path14"><div></div></div><div class="progress14"><span id="stage14">正在打开校园</span><b id="percent14">0%</b></div></div></div>
 <output id="waitTime20" aria-live="off"></output>
-<div id="invite14" hidden><button id="album14"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 3h16v18H4zM8 3v18M12 3v9l3-2 2 2V3"/></svg>再遇省实</button><button id="rushEntry"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 11h20c-.4 5.3-4 8-10 8S2.4 16.3 2 11Zm6 10h8M5 11a7 4 0 0 1 14 0M15 7l4-5m-1 6 4-4"/></svg>下课冲饭堂</button><button id="near14" hidden></button></div>
+<div id="invite14" hidden><button id="album14"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 3h16v18H4zM8 3v18M12 3v9l3-2 2 2V3"/></svg>再遇省实</button><button id="rushEntry"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 11h20c-.4 5.3-4 8-10 8S2.4 16.3 2 11Zm6 10h8M5 11a7 4 0 0 1 14 0M15 7l4-5m-1 6 4-4"/></svg>下课冲饭堂</button><button id="profileEntry33" title="个人档案、换装与亲密度" aria-label="我的档案与装扮"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M3.8 21c0-4.9 3.3-7.5 8.2-7.5s8.2 2.6 8.2 7.5Z"/></svg>我的</button><button id="near14" hidden></button></div>
 <dialog id="reunion14" aria-label="再遇省实" tabindex="-1"><div id="story14"></div></dialog>
 
 <img id="poster" src="views/123.jpg?v=16" fetchpriority="high" alt="广东实验中学荔湾校区预渲染图"><canvas id="view" hidden tabindex="0" aria-label="三维校园。拖动旋转，滚轮缩放，右键平移。"></canvas><canvas id="trace" hidden></canvas><div id="scale" hidden></div><div id="pins"></div>
@@ -470,4 +478,4 @@ body:not(.play9) #near14,body.chat11 #invite14,body.camera9 #invite14,body:has(#
  <div class="proofFooter18"><p id="saveHint18" role="status"></p>
  <div class="proofActions18"><button id="share18" hidden>分享或存入相册</button><a id="download18" download>下载原图</a></div></div>
 </dialog>
-<script defer src="manifest.js?v=24"></script><script defer src="zones.js?v=30d"></script><script defer src="loader.js?v=27"></script><script defer src="batches.js?v=20"></script><script defer src="places.js?v=26"></script><script defer src="cycle.js?v=21"></script><script defer src="dial.js?v=21"></script><script defer src="course.js?v=30d"></script><script defer src="openings.js?v=24"></script><script defer src="tray.js?v=27p"></script><script defer src="lesson.js?v=30d"></script><script defer src="tread29.js?v=30d"></script><script defer src="gait29.js?v=30d"></script><script defer src="far29.js?v=30d"></script><script defer src="lunch.js?v=32"></script><script defer src="app.js?v=30d"></script></body></html>
+<script defer src="manifest.js?v=24"></script><script defer src="zones.js?v=30d"></script><script defer src="loader.js?v=27"></script><script defer src="batches.js?v=20"></script><script defer src="gym33.js?v=33"></script><script defer src="places.js?v=33"></script><script defer src="cycle.js?v=21"></script><script defer src="dial.js?v=21"></script><script defer src="course.js?v=30d"></script><script defer src="openings.js?v=24"></script><script defer src="tray.js?v=27p"></script><script defer src="lesson.js?v=30d"></script><script defer src="tread29.js?v=30d"></script><script defer src="gait29.js?v=30d"></script><script defer src="far29.js?v=30d"></script><script defer src="lunch.js?v=33"></script><script defer src="wardrobe.js?v=33"></script><script defer src="profile.js?v=33"></script><script defer src="beat.js?v=33"></script><script defer src="jianzi.js?v=33"></script><script defer src="app.js?v=33"></script></body></html>

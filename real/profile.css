@@ -1,0 +1,124 @@
+/* The dressing room keeps the actual 3D preview clear beside or above the controls. */
+body.profileOn :is(#invite14,#hud9,#hint,#floorNav){visibility:hidden!important}
+#profile33:not([open]),#profile33 [hidden],#bond33[hidden]{display:none!important}
+#profile33{
+ --line33:1px solid #fff7dc30;
+ position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;
+ width:min(425px,94vw);max-width:100vw;max-height:92vh;max-height:92dvh;overflow:hidden;
+ padding:0;background:radial-gradient(circle at top left,#2b4c50,#182f36 55%,#11282f);
+ border:var(--line33);border-radius:20px;color:var(--fog20,#f4f2eb);
+ box-shadow:0 18px 60px #00101e60;font:400 14px/1.48 system-ui,"Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:.01em;touch-action:pan-y;overscroll-behavior:contain;
+ text-align:left;color-scheme:dark
+}
+#profile33::backdrop{background:#081f2866;backdrop-filter:blur(3px)}
+#profile33[data-page=look]{
+ width:min(385px,47vw);margin:auto max(12px,env(safe-area-inset-right)) auto auto
+}
+#profile33[data-page=look]::backdrop{background:linear-gradient(90deg,transparent 34%,#071c3140);backdrop-filter:none}
+#profile33 :is(h2,h3,p,dl,dd){margin:0;padding:0}
+#profile33 h2{font:600 22px/1.3 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.04em;overflow-wrap:anywhere}
+#profile33 h3{font:550 16px/1.4 system-ui;color:#ffdfb1;letter-spacing:.055em}
+#profile33 p{color:#c6d4d6;font-size:13px;line-height:1.55;margin:6px 0}
+#profile33 small{font-size:12px;color:#bfd2d3}
+#profile33 button{
+ display:block;position:static;min-height:42px;height:auto;min-width:0;border:var(--line33);border-radius:10px;
+ padding:7px 9px;font:500 14px/1.25 system-ui;letter-spacing:0;touch-action:manipulation;
+ background:#ffffff0d;box-shadow:none;color:inherit;text-align:center;flex-shrink:0
+}
+#profile33 button:hover{background:#ffffff1b}
+#profile33 :focus-visible{outline:2px solid #ffebb4;outline-offset:2px}
+#profile33 .gold33,#profile33 nav button[aria-pressed=true]{background:var(--gold20,#f3d29d);color:#142b30;font-weight:600}
+#profile33 .gold33:hover,#profile33 nav button[aria-pressed=true]:hover{background:#ffe3b7}
+#profile33 :is(.top33,nav,.identity33,.heading33,.name33,.backup33){display:flex;align-items:center;gap:10px}
+#profile33 .top33{flex-shrink:0;padding:12px 15px;border-bottom:var(--line33);gap:8px}
+#profile33 nav{flex:1;min-width:0;padding:3px;background:#071d244b;border-radius:12px;gap:2px}
+#profile33 nav button{border:0;background:none;padding:6px 2px;flex:1;min-height:37px;border-radius:9px}
+#profile33 .quit33{background:none;border:0;font:300 27px/1 system-ui;width:38px;padding:0;min-height:38px;border-radius:50%}
+#profile33 .quit33:hover{background:#ffffff1f}
+#profile33 .inside33{overflow:auto;min-height:0;overscroll-behavior:contain;padding:16px 18px;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent}
+#profile33 .identity33>div{flex:1;min-width:0}
+#profile33 .identity33{gap:14px;padding:2px 0 4px}
+#profile33 .avatar33{
+ flex:none;width:48px;height:48px;border-radius:100%;background:#aec2bd url('views/bear.jpg?v=14') 13.4% 12%/294% auto no-repeat;
+ box-shadow:0 0 0 2px #f7d49a,0 2px 8px #011f2260
+}
+#profile33 form.name33{margin-top:12px}
+#profile33 form input{
+ border:var(--line33);border-radius:9px;flex:1;padding:6px 10px;background:#091c2466;min-width:0;max-width:none;
+ color:#fffaf0;font-size:16px;min-height:42px;touch-action:manipulation
+}
+#profile33 form input::placeholder{color:#c4d0d1}
+#profile33 :is(.counts33,.best33){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+#profile33 :is(.counts33,.best33)>div{display:grid;text-align:center;gap:1px}
+#profile33 :is(.counts33,.best33)>div+div{border-left:var(--line33)}
+#profile33 :is(.counts33,.best33) strong{font-weight:550;font-size:17px;line-height:1.35}
+#profile33 .call33{margin:4px 0;padding:14px;border-radius:14px;background:linear-gradient(120deg,#39756d52,#0c222b66);border:var(--line33)}
+#profile33 [data-do=xie]{width:100%}
+#profile33 dl{display:grid;grid-template-columns:1fr auto;gap:7px 10px;padding:12px 2px 15px;font-size:13px;color:#cadae0}
+#profile33 dd{text-align:right;color:#ffe2b9}
+#profile33 .backup33 button{flex:1}
+#profile33 .confirm33{padding:10px 0;border-top:var(--line33);margin-top:12px}
+#profile33 .confirm33 p{color:#ffdfa4;margin-bottom:10px}
+#profile33 .status33:not(:empty){padding:8px 15px 10px;color:#ffdfa4;font-size:13px;border-top:var(--line33)}
+#profile33 .heading33{justify-content:space-between}
+#profile33 .heading33 button{font-size:13px;padding:4px 10px;min-height:36px}
+#profile33 .gear33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 14px}
+#profile33 .gear33[data-gear=charm]{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:9px}
+#profile33 .gear33 button{
+ display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:center;
+ padding:10px 1px;white-space:normal;font-size:12px;min-height:64px
+}
+#profile33 .gear33 button[aria-pressed=true]{background:#f3d29d22;color:#ffddaa;border-color:#f3d29d;box-shadow:inset 0 0 0 1px #ffe8bb55}
+#profile33 .gear33 button[aria-disabled=true]{opacity:.55;border-style:dashed}
+#profile33 .gear33 svg{height:26px;width:26px;fill:var(--swatch33);stroke:#f4ead4;stroke-width:1.12;stroke-linejoin:round;stroke-linecap:round}
+#profile33 .gear33 [data-charm=none] svg{fill:none}
+#profile33 .friends33{margin:8px 0 14px}
+#profile33 .friends33>:is(div,button){display:flex;gap:12px;align-items:center;padding:10px 0}
+#profile33 .friends33>:is(div,button)+:is(div,button){border-top:var(--line33)}
+#profile33 .friends33>button{border:0;border-radius:0;background:none;width:100%;text-align:left;white-space:normal}
+#profile33 .friends33>button:hover{background:#ffffff0d}
+#profile33 .friends33 i{font:400 20px/1 system-ui;color:#f3d29d}
+#profile33 .friends33 b{
+ display:grid;place-items:center;background:#10272daa;border:1px solid #e5cf9d50;color:#ffe2b5;
+ border-radius:50%;font:500 20px/1 "Songti SC",serif;width:38px;height:38px
+}
+#profile33 .friends33>:is(div,button)>div{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:7px}
+#profile33 .friends33 strong{font-weight:550}
+#profile33 .friends33 span{font-size:12px;color:#f3d29d}
+#profile33 .friends33 progress{width:100%;height:5px;grid-column:1/-1;border:none;appearance:none;border-radius:8px;overflow:hidden;background:#ffffff26;color:#f3d29d}
+#profile33 .friends33 progress::-webkit-progress-bar{background:transparent}
+#profile33 .friends33 progress::-webkit-progress-value{background:linear-gradient(90deg,#efb26e,#ffe3ad)}
+#profile33 .friends33 progress::-moz-progress-bar{background:#f3d29d}
+#bond33{
+ position:fixed;z-index:141;left:50%;top:23%;transform:translateX(-50%);pointer-events:none;
+ width:max-content;max-width:90vw;padding:10px 15px;border-radius:14px;border:1px solid #f3d29d42;
+ background:#142b32ed;color:#ffe0ab;box-shadow:0 4px 15px #041b2455;font:500 14px/1.45 system-ui;text-align:center
+}
+@media(max-width:700px) and (orientation:portrait){
+ #profile33[data-page=look]{width:100%;margin:auto 0 0;max-height:44vh;max-height:44dvh;inset:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #profile33[data-page=look]::backdrop{background:linear-gradient(transparent 33%,#09243342)}
+ #profile33[data-page=look] .top33{padding:6px 12px}
+ #profile33[data-page=look] .inside33{padding:7px 12px}
+ #profile33 .gear33 button{min-height:53px;gap:4px;padding:5px 2px}
+ #profile33 .gear33{margin:5px 0 9px}
+ #profile33 .gear33 svg{width:23px;height:23px}
+}
+@media(max-width:375px),(max-height:450px){
+ #profile33{max-height:96vh;max-height:96dvh}
+ #profile33 .inside33{padding:10px 12px}
+ #profile33 .top33{padding:7px 10px;gap:3px}
+ #profile33 nav button{font-size:13px}
+ #profile33 .friends33>:is(div,button){gap:9px}
+ #profile33 .call33{padding:10px}
+ #profile33 .gear33{gap:4px;margin:5px 0 8px}
+ #profile33 .gear33 button{font-size:11px;min-height:48px;padding-block:4px;gap:4px}
+ #profile33 .gear33 svg{height:20px;width:20px}
+ #profile33 .gear33 span{line-height:1.2}
+}
+@media (orientation:landscape) and (max-width:640px){
+ #profile33[data-page=look]{width:49vw;margin-right:4px}
+ #profile33 .gear33{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #profile33 .gear33 button{flex-direction:row;gap:5px;white-space:nowrap}
+ #profile33 .gear33[data-gear=charm]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

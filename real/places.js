@@ -80,6 +80,15 @@ const CampusPlaces=(()=>{
   nodes[id]=point;extra.push({id,name,parent,yaw,aliases});
   if(level)floors[id]=level
  }
+ add('xie','乐学楼 · 谢级长','staff',[151.55,13.04,.52],1,'架空层 毽子 踢毽子 五人 音游 级长');
+ nodes.xieStep=[151.55,10,.047];
+ chains.push(['staff','xieStep','xie']);
+ add('gymEast','第一体育馆 · 东门','festival',[70,-37.4,.16],1,'一体 正门 东正门 玻璃门',Math.PI/2);
+ add('gymDeck','第一体育馆 · 二楼看台','festival',[39,-17.8,5.151],2,'一体 室内侧梯 楼梯 观赛廊',Math.PI);
+ Object.assign(nodes,{gymApproach:[66,-60,.047],gymTurn:[65,-58.5,.047],gymPath:[64,-50.5,.047],
+  gymFoyer:[59.85,-37.4,.24],gymFoot:[59.85,-34,.24],gymLanding:[59.85,-28.3,2.6955],
+  gymTop:[59.85,-22.7,5.151],gymGallery:[59.85,-17.8,5.151]});
+ chains.push(['shop_dorm4','gymApproach','gymTurn','gymPath','gymEast','gymFoyer','gymFoot','gymLanding','gymTop','gymGallery','gymDeck']);
  names.west=['第二体育馆入口','二体 体育馆 外梯'];
  names.basket[1]+=' 二体 篮球馆';
  names.badminton[1]+=' 二体';
@@ -123,7 +132,7 @@ const CampusPlaces=(()=>{
   const n=Math.ceil(distance(a,b)/.06);
   let z=a[2];
   for(let i=1;i<=n;i++){
-   const next=allowed(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,z);
+   const next=allowed(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,z,true);
    if(!Number.isFinite(next)||Math.abs(next-z)>=.262)return false;
    z=next
   }

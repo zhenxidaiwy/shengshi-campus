@@ -9,8 +9,8 @@ let center=[0,0,0],yaw=0,tilt=1,distance=380,lens=30,eye,F,R,U,fac,wide=480,walk
 let contact16;
 // Decode independent SS16 blocks straight into the final vertex buffer.
 // A decoded region can be released before the next one arrives.
-function scene16(){
- const mesh=new ArrayBuffer(total*20),words=new Uint32Array(mesh),pts=new Uint32Array(32766*3);
+function scene16(extra=0){
+ const mesh=new ArrayBuffer(total*20+extra),words=new Uint32Array(mesh),pts=new Uint32Array(32766*3);
  const done=new Uint8Array(Math.ceil(total/32766));let lighting=false;
  function decode(bytes,base,n,lights){
   if(lights){
@@ -182,6 +182,8 @@ function pins(){
 function request(){if(!frame)frame=requestAnimationFrame(t=>{try{draw(t)}catch(e){fallback(e)}})}
 const stairZ=[.65,3.95,7.84,11.73,15.62],eyeHeight=1.56;
 const doorGap21=[0,0];
+let profile33=null,jianzi33=null,trying33=false,turn33=0,previewYaw33=0;
+const gym33=typeof CampusGym==='undefined'?null:CampusGym;
 const inLexue=i=>[25,94,95].includes(i)||(i>=100&&i<=107);
 const stairStart=177.898,stairEnd=181.856;
 let walkingTower=false, lastChoice=-2;
@@ -305,6 +307,8 @@ function inClass28(x,y){
  return y>=15.17&&y<=27.52&&x>=152.69&&x<=162.11&&typeof lunch21!=='undefined'&&lunch21.classOn
 }
 function kapokLift(){
+ if(typeof trying33!=='undefined'&&trying33&&iw<=700&&iw<ih)return .44;
+ if(typeof jianzi33!=='undefined'&&jianzi33?.active)return 0;
  if(ih<=525||iw>ih||!raceBear()||!lunch21.lesson?.menu)return 0;
  return Math.min(.69,(iw>760?564:ih<650?356:457)/ih)
 }
@@ -511,6 +515,12 @@ function climate(){
 }
 function ci(x,y){return Math.floor(x*6+1536)+Math.floor(y*6+1536)*N9}
 function occupied(x,y,z){
+ if(typeof makeJianzi!=='undefined'&&x>=147&&x<=156.6&&y>=10.6&&y<=17.9){
+  const wall=makeJianzi.occupied(x,y,z);if(wall!==undefined)return wall
+ }
+ if(gym33&&x>=33&&x<=67&&y< -14.9&&y> -41.2){
+  const solid=gym33.occupied(x,y,z);if(solid!==undefined)return solid
+ }
  if(z>4.105&&z<7.5&&x>152.66&&x<162.14&&y>15.1&&y<27.55&&typeof lunch21!=='undefined'&&lunch21.classOn){
   if(z>7.39||x<152.76||x>162.04||y>27.43)return true;
   if(y<15.66){
@@ -764,7 +774,10 @@ function guide19(points){
  hidePop();route9=points.slice();tilt=.11;camDist=3.28;updateGame();request()
 }
 
-function allowed9(x,y,old){
+function allowed9(x,y,old,planning=false){
+ if(typeof makeJianzi!=='undefined'&&x>=147&&x<=156.6&&y>=10.6&&y<=17.9){
+  const open=makeJianzi.floor(x,y,old);if(open!==undefined)return open
+ }
  if(typeof lunch21!=='undefined'&&lunch21.classOn){
   if(old>3.45&&old<4.7&&y>=14.94&&y<27.8&&x>152.52&&x<162.28){
    const back=Math.abs(x-160.8)<.55,front=Math.abs(x-154.65)<.55&&(lunch21.front??1)>=.98;
@@ -787,6 +800,9 @@ function allowed9(x,y,old){
  if(typeof LunchCourse!=='undefined'){
   const grade=LunchCourse.floor(x,y,old,doorGap21);
   if(grade!==undefined)return grade
+ }
+ if(gym33&&x>=33&&x<=67&&y< -14.9&&y> -41.2){
+  const h=gym33.floor(x,y,old,planning);if(h!==undefined)return h
  }
  const extra=surfaces19(x,y,old);
  if(extra!==undefined)return extra;
@@ -839,7 +855,8 @@ function spawn9(x,y,old=.19){
 }
 function travel(name,idx=-1){
  if(ride26)leave26();
- const landing26=idx<0&&CampusPlaces.extra.find(p=>p.id===name);
+ const entry33=idx===33||idx===88?'gymEast':idx===67?'xie':idx<0?name:'';
+ const landing26=entry33&&CampusPlaces.extra.find(p=>p.id===entry33);
  if(landing26)name=landing26.parent;
  if(active11>=0)finishTalk11();
  if(!ready)return;
@@ -913,6 +930,18 @@ function move(dx,dy,airborne=false){
  return d
 }
 function thirdEye(){
+ if(jianzi33?.active||trying33){
+  const kick=jianzi33?.camera(),vertical=iw<=700&&iw<ih;
+  const tip=trying33?Math.min(385,.47*iw)+12:0;
+  const focus=kick?.target||[walker[0],walker[1],walker[2]-eyeHeight+.90];
+  const lens=kick?Math.min(iw*1.08,ih*kick.fac):vertical?Math.min(ih*.77,iw*1.22):Math.min(ih*1.21,(iw-tip)*1.42);
+  const back=kick?0:Math.min(3.4,lens/(vertical?ih*.24:ih*.38)*.92);
+  eye=kick?.eye||[focus[0]+back*sin(previewYaw33),focus[1]-back*cos(previewYaw33),focus[2]+.19];
+  const [dx,dy,dz]=sub(focus,eye);
+  const a=Math.atan2(-dx,dy)-(trying33&&!vertical?Math.atan2(tip*.5,lens):0),t=Math.atan2(-dz,hyp(dx,dy));
+  R=[cos(a),sin(a),0];U=[-sin(a)*sin(t),cos(a)*sin(t),cos(t)];F=[-sin(a)*cos(t),cos(a)*cos(t),-sin(t)];
+  wallDist=hyp(dx,dy,dz);fac=lens;return
+ }
  if(typeof ride26!=='undefined'&&ride26&&!ride26.waiting){
   eye=[11.45,14.5,cabin+1.605];wallDist=.08;fac=Math.max(.42*ih,Math.min(iw*.85,ih*.803));return
  }
@@ -1018,6 +1047,7 @@ function thirdEye(){
  if(lookAt)fac=lookAt===2?Math.min(iw*4.44,ih*3.95):Math.min(iw*1.63,ih*1.145)
 }
 function tick9(dt){
+ if(gym33)gym33.tick(dt,walker[0],walker[1],walker[2]-eyeHeight);
  const k=n=>keys.has(n)?1:0;
  let x=k('d')-k('a')+stick[0],y=k('w')-k('s')+stick[1],norm=Math.max(1,hyp(x,y));
  const dash=run||k('shift'),rate=walkingTower?2.14:dash?5.85:2.93;
@@ -1203,6 +1233,8 @@ function part9(name,x,y,z,ang=0,size=1,rx=0,rz=0,py=0,pz=0,tail=0,pivotX=0,neck=
    put9(x+dx*cs-dy*sn,y+dy*cs+dx*sn,z+(pz+H*u-ax*v)*size,rr,gg,bb)
   }
  }
+ if(name==='body'&&typeof CampusWardrobe!=='undefined')
+  CampusWardrobe.draw(put9,x,y,z,ang,size,rx,rz,py,pz,pivotX,gameTime,speed,heel,warm9,light9,sun9,ambientLamp16)
 }
 // Photo poses are local rotations about the bear's actual shoulders, hips and neck.
 // [forward swing, outward lift], then hip pitch, head roll/pitch, facing and jump height.
@@ -1288,12 +1320,12 @@ function student20(x,y,z,dir,scale20,time,portrait=false){
  }
 }
 function player9(){
- if(mode!=='walk'||first20()||wallDist<.85)return;
+ if(mode!=='walk'||jianzi33?.active||!trying33&&(first20()||wallDist<.85))return;
  const x=walker[0],y=walker[1],time=gameTime;let z=walker[2]-eyeHeight;
  const racing=raceBear(),lesson=racing&&lunch21.lesson;
  const s=racing?.86:!lookAt?1:wallDist<1.84?clamp((wallDist-.58)/1.09,.22,1):1;
  const stride=racing?heel*.5:heel;
- let a=heroDir,bob=(.045*Math.abs(sin(stride))*speed+.008*(1+sin(3.15*time))+.091*Math.max(0,sin(11*clamp(time-peckAt10,0,.2856))))*s;
+ let a=trying33?previewYaw33+pi+turn33:heroDir,bob=(.045*Math.abs(sin(stride))*speed+.008*(1+sin(3.15*time))+.091*Math.max(0,sin(11*clamp(time-peckAt10,0,.2856))))*s;
  const sz=.94*s;
  if(racing&&!lesson){
   const ground=tread29(x,y,z);
@@ -1956,7 +1988,7 @@ function parasol12(x,y,z,baseZ,ang,r,palette){
 function shelter12(){
  canopyBear12=false;if(mode!=='walk'||wx12.rain<.12||env.weather!==2||group11)return;
  const b=walker[2]-eyeHeight;
- if(!first20()&&!raceBear()&&!photoMode&&wx12.umbrella&&!wx12.indoors&&!lookAt&&!shot11&&wallDist>2.25&&!walkingTower&&tilt<.59&&armTime<=gameTime){
+ if(!trying33&&!jianzi33?.active&&!first20()&&!raceBear()&&!photoMode&&wx12.umbrella&&!wx12.indoors&&!lookAt&&!shot11&&wallDist>2.25&&!walkingTower&&tilt<.59&&armTime<=gameTime){
   let x=walker[0]+.364*cos(heroDir)-.272*sin(heroDir),y=walker[1]+.364*sin(heroDir)+.272*cos(heroDir),ok=true;
   for(let i=0;i<9;i++){
    const u=x+.77*cos(i*.69813),v=y+.77*sin(i*.69813);
@@ -1984,13 +2016,17 @@ function dynamics9(){
  if(mode==='walk'&&atSpot==='class'){
   if(projection9)projectSlide9()
  }else{water9(0);water9(1);waterMan9();elevator9()}
- shelter12();player9();lunch21.draw();friendsDraw11();snowFriend12();weatherGeometry12();
+ shelter12();player9();lunch21.draw();jianzi33?.draw();friendsDraw11();snowFriend12();
+ if(inView9(63.63,-37.4,1.33,4.3))gym33.draw(face9,lightColor9);
+ weatherGeometry12();
 }
 
 
 let delta9=.016,actorBuffer,actorArray,actorProgram,skyProgram;
 let batches20;
+let gymCount33=0;
 function drawParts(nums,isShadow=false,fast=false){
+ if(gymCount33&&(isShadow||mode==='plan'||inView9(50,-27,3,22)))gl.drawArrays(gl.TRIANGLES,total,gymCount33);
  if(isShadow||mode==='plan'||(mode!=='walk'&&distance>260)){
   if(annex)gl.drawArrays(gl.TRIANGLES,0,nums);
   else{gl.drawArrays(gl.TRIANGLES,0,start11);gl.drawArrays(gl.TRIANGLES,end11,nums-end11)}return;
@@ -2033,6 +2069,10 @@ function setupActors(){
  void main(){vec3 c=col;
  // UV coordinates in metres travel with the hinge. Suppress fine relief
  // below a pixel, preserving the broader reflections on the pressed sheet.
+ if(c.r< -5.8){
+  float line=.5+.5*cos(waveXY.y*1.5+gl_FragCoord.y*.004);
+  o=vec4(vec3(.16*c.g,.40*c.g,.48*c.b),.31+.13*line);return;
+ }
  if(c.r< -3.5){
   vec2 m=c.gb/.042, cell=fract(m)-.5;
   float footprint=max(fwidth(m.x),fwidth(m.y));
@@ -2128,12 +2168,17 @@ function animate9(now){
  if(!ready)return;
  gameTime+=dt;weatherTick12(now);if(!document.hidden)advanceLift13(elapsed>=1.95?dt:Math.min(.95,elapsed));
  if(ride26)return scheduleRide26();
- if(mode==='walk'&&!group11&&!photoMode&&!school.menu&&school.to===null&&!document.hidden){
+ if(mode==='walk'&&!group11&&!photoMode&&!school.menu&&school.to===null&&!document.hidden&&!profile33?.visible){
+  jianzi33?.step(dt);
+  if(!jianzi33?.active){
   // A delayed race frame is split into short steps to avoid crossing closed
   // gates or missing individual stairs. Ignore long gaps after a tab switch.
+  if(lunch21.active)gym33?.tick(dt,walker[0],walker[1],walker[2]-eyeHeight);
   if(lunch21.active&&elapsed>.105&&elapsed<1.95){
    lunch21.step(Math.min(lunch21.airHeight!=null?.155:.62,elapsed))
   }else lunch21.step(dt);
+   if(!lunch21.active)saveWalk33(false)
+  }
   wx12.indoors=open12(walker[0],walker[1],walker[2]-.11)===0
  }
  const live=school.to!==null||mode==='walk'||[4,35,38,42,44,58,120,121,123,124,140,141].includes(sel)||weatherLive12();
@@ -2177,7 +2222,7 @@ function indicate9(text,seconds=2.8){
 }
 function stamp9(k){
  if(!localBook.includes(k)){
-  localBook.push(k);try{localStorage.setItem('real20.ss9-stamps',JSON.stringify(localBook))}catch{}
+  localBook.push(k);profile33?.save('stamps',localBook);
   $('#score9').textContent=localBook.length+' / 6';tone9(780,.13);setTimeout(()=>tone9(1160,.2),130);
   indicate9(localBook.length===6?'六枚足迹集齐了！今天的校园由你收藏。':'收集足迹 · '+tasks9.find(t=>t[0]===k)[1],3)
  }
@@ -2305,6 +2350,8 @@ function updateGame(){
  if(near9(94.55,-122.3)<2.84)stamp9('shop');
  walkingTower=x>163.63&&x<185.7&&y>10.69&&y<18.72;
  if(walkingTower)label='乐学楼 · '+(1+stairZ.reduce((a,b,i)=>Math.abs(b+eyeHeight-z)<Math.abs(stairZ[a]+eyeHeight-z)?i:a,0))+' 楼';
+ const gymLabel=gym33?.label(x,y,z-eyeHeight);
+ if(gymLabel){place='festival';label=gymLabel}
  if(lookAt){place='bear';label='木棉仔 · 省实校服'}
  const inGym=z>5.8&&x< -135.92&&x> -164&&y<6.58&&y> -87.92;
  const atSteps=Math.abs(y-11.855)<.75&&x>=-140.53&&x< -124.883;
@@ -2319,17 +2366,19 @@ function updateGame(){
   label='恒学楼 · '+(1+Math.round((z-eyeHeight-.359)/3.9))+' 楼'
  }
  if(typeof lunch21!=='undefined'&&lunch21.classOn&&x>=152.69&&x<=162.11&&y>=15.17&&y<27.52&&z>5.2&&z<6.1){place='stairs';label='乐学楼 · 二楼教室'}
+ if(x>=147&&x<=156.6&&y>=11.45&&y<=17.9&&z-eyeHeight<1){place='staff';label='乐学楼 · 架空层'}
  if($('#location9').textContent!==label)$('#location9').textContent=label;
  atSpot=place;
  let entry=Math.min(Math.abs(x-88.947),Math.abs(x-112.053))<1.01&&y>39&&y<53.95&&z<3.44;
  const centerWay=Math.abs(x+150)>7.35;
  const atHoops=y<=-56&&y> -80&&Math.abs(x+145.23)<2.911;
 
- let kind=route9.length?'stop':lookAt?'detail':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':near9(-64,-40.28)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
+ let kind=route9.length?'stop':lookAt?'detail':jianzi33?.near?'kick33':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':near9(-64,-40.28)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
  const second=!!(choice19?.down&&(kind==='climb'||kind==='upgym'));
  if($('#down19').hidden===second)$('#down19').hidden=!second;
  if(kind!==actType||kind==='climb'&&$('#act9 strong').textContent!==choice19.verb){
-  $('#act9 strong').textContent=({detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
+  $('#act9').toggleAttribute?.('data-kick',kind==='kick33');
+  $('#act9 strong').textContent=({kick33:'踢毽子',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
  }
  if(route9.length&&route9.info20){
   let u=x,v=y,h=z-eyeHeight,d=0;for(const [a,b,c=h] of route9){d+=hyp(u-a,v-b,h-c);u=a;v=b;h=c}
@@ -2363,6 +2412,12 @@ function action9(){
  if(mode!=='walk')return;
  hidePop();
  if(actType==='stop'){route9=[];updateGame()}
+ else if(actType==='kick33'){
+  jianzi33.start()
+ }
+ else if(actType==='gymOpen'){
+  gym33.open();tone9(695,.09);indicate9('东门开启 · 进馆后右转上二楼',2.6)
+ }
  else if(actType==='detail'){lookAt=lookAt===1?2:1;actType='';yaw=heroDir-pi;tilt=.025;armTime=0}
  else if(actType==='climb')guide19(choice19?.up);
  else if(actType==='descend')guide19(choice19?.down);
@@ -2674,7 +2729,7 @@ let story11={},active11=-1,shot11=null,music11,epoch11=0,choices11=[],nearby11=-
 try{const record=JSON.parse(localStorage.getItem('real20.ss11-memories'));if(record&&typeof record==='object'&&!Array.isArray(record))story11=record}catch{}
 const count11=()=>locals11.filter(p=>story11[p.id]).length;
 function remember11(key){
- if(key){story11[key]=true;try{localStorage.setItem('real20.ss11-memories',JSON.stringify(story11))}catch{}}
+ if(key){story11[key]=true;profile33?.save('memories',story11)}
  $('#count11').textContent=count11()+' / 6'
 }
 remember11();
@@ -2733,7 +2788,9 @@ window.addEventListener('keydown',e=>{
 },true);
 function say11(text,options,extra='',gift=false){
  ++epoch11;const i=active11,p=locals11[i],fresh=gift&&!story11[p.id];
- if(gift)remember11(p.id);
+ if(gift){
+  remember11(p.id);profile33?.bond(p.id,fresh?15:4,fresh?'收下纪念物':'又聊了一会儿')
+ }
  panel11.innerHTML='<div class="line11">'+face11(i)+'<div><strong>'+p.name+'</strong><small>'+(fresh?'收下了 · '+p.gift:p.role+'　·　'+p.place)+'</small><p aria-live="polite">'+text+'</p></div></div>'+extra+'<div class="choices11"></div><button id="bye11" aria-label="结束对话">×</button>';
  choices11=options.map(([name,fn])=>{const b=document.createElement('button');b.textContent=name;b.onclick=fn;panel11.querySelector('.choices11').appendChild(b);return b});
  $('#bye11').onclick=finishTalk11;panel11.scrollTop=0;
@@ -2748,6 +2805,7 @@ function wrap11(text,i,label){
 function speak11(i){
  if(!locals11[i])return;
  hidePop();keys.clear();route9=[];speed=0;stick=[0,0];clickOrigin9=null;
+ if(profile33&&!profile33.affinity(locals11[i].id))profile33.bond(locals11[i].id,5,'初次相遇');
  active11=i;document.body.classList.add('chat11');panel11.hidden=false;tag11.hidden=true;
  $('#notice9').hidden=$('#say9').hidden=true;
  const p=locals11[i];heading=Math.atan2(walker[0]-p.x,p.y-walker[1]);
@@ -3331,6 +3389,7 @@ function bindUniform21(){
 }
 // Software rendering path for browsers where WebGL is unavailable.
 function makeSoftware(data) {
+ const total=data.byteLength/20;
  const ctx=cv.getContext("2d",{alpha:false});
  if(!ctx)throw Error("Canvas");
  const points=new Float32Array(data), bytes=new Uint8Array(data),sn=new Int8Array(data);
@@ -3766,6 +3825,10 @@ function waveTri16(x0,y0,z0,x1,y1,z1,x2,y2,z2,s,i){
    if(u<-.00001||v<-.00001||u+v>1.00001)continue;
    let z=z0+u*(z1-z0)+v*(z2-z0);
    if(z<depth[j])continue;
+   if(r< -5.8){
+    const old=px[j];
+    px[j]=pack(mix(old&255,41*g,.38),mix(old>>8&255,102*g,.38),mix(old>>16&255,122*b,.38));continue
+   }
    if(r< -3.5){
     const U=u*z1/z,V=v*z2/z,ax=g+U*dg+V*eg,az=b+U*db+V*eb;
     const m=ax/.042,n=az/.042,A=m-Math.floor(m)-.5,B=n-Math.floor(n)-.5;
@@ -3925,6 +3988,8 @@ async function begin(){
  try{
   $('#waypoint').onchange=e=>go(Number(e.target.value));
   const pickScene=()=>{
+   if(jianzi33.active)jianzi33.end();
+   if(profile33.visible)profile33.close();
    const hash=location.hash.slice(1);if(ride26)leave26();
    if(lunch21.active)lunch21.end(false);
    if(hash==='uniform'||hash==='teamss'||hash==='lunch'||hash==='canteen'||hash==='gym-run'){
@@ -3942,8 +4007,8 @@ async function begin(){
   window.addEventListener('hashchange',pickScene);pickScene();
   $('#status').textContent='正在加载校园，可先切换视角';
   const clothPromise=uniformMap21();
-  const scene=typeof CampusZones!=='undefined'?scene16():null;
-  const zones=scene&&CampusZones.prepare(reunion14.report,location.hash,scene.decode);
+  const annex33=gym33.build(),scene=scene16(annex33.byteLength);
+  const zones=typeof CampusZones!=='undefined'&&CampusZones.prepare(reunion14.report,location.hash,scene.decode);
   const loader=campusLoader({...CampusAssets,...(zones?CampusZones.assets:{})},zones?zones.progress:reunion14.report);
   const [out,walkData,actors,weatherData]=await loadScene27(loader,zones,scene,async e=>{
    const card=$('#curtain14'),retry=document.createElement('button');
@@ -3954,9 +4019,15 @@ async function begin(){
   canopy12=new Uint8Array(weatherData);noiseField12=seedGrain12();if(canopy12.length!==16777216)throw Error('Climate geometry');
   nav=new Uint8Array(walkData);grid=new Uint32Array(walkData,0,NL*2);partsData=new Float32Array(actors);
   reunion14.report('campus',1,1);
-  if(out.byteLength!==total*20||nav.length!==NL*10)throw Error('Data');
+  if(out.byteLength!==total*20+annex33.byteLength||nav.length!==NL*10)throw Error('Data');
   performance.mark('campus-scene-assembled',{detail:{mesh:out.byteLength,walk:nav.byteLength,weather:canopy12.byteLength,actors:partsData.byteLength}});
-  await clothPromise;installOpenings(out,tiles9);setup(out);pickScene()
+  await clothPromise;installOpenings(out,tiles9);gym33.cut(out,tiles9);
+  new Uint8Array(out,total*20).set(annex33);gymCount33=annex33.byteLength/20;
+  if(meta.at(-1)[3]!==total)meta.push(['东门侧梯',0,9,total,gymCount33]);
+  CampusWardrobe.apply(partsData,partTable,profile33.look);
+  const entryHash=location.hash;
+  setup(out);pickScene();
+  if(!entryHash||entryHash.startsWith('#walk-')&&entryHash===profile33.read('walk')?.hash)restoreWalk33(false)
  }catch(e){fallback(e)}
 }
 // Stories use fixed shots rendered from the campus and the same character meshes.
@@ -3996,7 +4067,7 @@ const reunion14=(()=>{
  ];
  const num=i=>String(i+1).padStart(2,'0'),art=(i,n=0)=>i>10?thumbs[i===12?136:89]:'stories/'+events[i][0]+n+'.webp';
  let save={};try{save=JSON.parse(localStorage.getItem('real20.sser.reunion.1'))||{}}catch{}
- function persist(){try{localStorage.setItem('real20.sser.reunion.1',JSON.stringify(save))}catch{}}
+ function persist(){if(typeof profile33!=='undefined')profile33?.save('reunion',save)}
  const got=i=>save[events[i][0]],done=()=>events.slice(0,11).filter((a,i)=>got(i)).length;
  let current=0,seenNear='',nearList=[],stage='',game=null,cleanup=()=>{},fresh=0,timer,navhash='',beforeFocus,activeTab=0;
  const icon='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
@@ -4724,10 +4795,14 @@ const reunion14=(()=>{
   requestAnimationFrame(()=>{if(hash==='trailer')trailer();else if(i<0)album();else beginStory(i)});
   return true
  }
- return {report,locationTag,boot,deeplink,back,locked:()=>shell.open}
+ return {report,locationTag,boot,deeplink,back,locked:()=>shell.open,get progress(){return save},restore(data){save=data||{}}}
 })();
 
 const lunch21=makeLunch({
+ score(west,upper,total){
+  const records=profile33.read('lunch')||{},k=(west?'west':'east')+(upper?'Stairs':'Best');
+  records[k]=Math.min(total,records[k]||Infinity);profile33.save('lunch',records);return records[k]
+ },
  get walker(){return [walker[0],walker[1],walker[2]-eyeHeight]},
  get angle(){return yaw}, set angle(a){yaw=a},get time(){return gameTime},
  get stick(){return stick},get keys(){return keys},get walk(){return mode==='walk'},
@@ -4778,5 +4853,106 @@ const lunch21=makeLunch({
   aimZ=mix(aimZ,walker[2]-eyeHeight,1-Math.exp(-dt*23));if(!lunch21.active)updateGame()
  }
 });
+// Keep the pre-profile records as a read-only migration source. Only this
+// edition writes the new player file. A fresh visit can resume a safe walk.
+function reset33(){
+ window.onblur();route9=[];speed=0;clickOrigin9=null;run=false;armTime=0;
+ $('#run9').setAttribute('aria-pressed','false');hidePop();request()
+}
+let lastWalk33='',saveAt33=-1;
+function saveWalk33(force){
+ if(!ready||mode!=='walk'||!walker||ride26||lookAt||photoMode||active11>=0||lunch21.active||jianzi33.active||profile33.visible||reunion14.locked())return;
+ if(!force&&gameTime<saveAt33)return;
+ saveAt33=gameTime+2;
+ const [x,y,h]=walker,z=h-eyeHeight;
+ const floor=allowed9(x,y,z);
+ if(floor==null||Math.abs(z-floor)>.19)return;
+ const w={x,y,z,yaw,tilt,bear:kapokFollow,hash:location.hash||'#'};
+ const key=JSON.stringify(w);
+ if(key!==lastWalk33){profile33.save('walk',w);lastWalk33=key}
+}
+function restoreWalk33(imported){
+ const w=profile33.read('walk');
+ if(!w||!ready||mode!=='walk'||lunch21.active||ride26)return;
+ const {x,y,z}=w;
+ if(x>=-221&&x<=220&&y>=-211&&y<=212){
+  const h=allowed9(x,y,z);
+  if(h==null||Math.abs(h-z)>.19)return;
+  reset33();walker=[x,y,h+eyeHeight];aimZ=h;
+  yaw=heading=heroDir=w.yaw;tilt=clamp(w.tilt,-.87,1.25);kapokFollow=w.bear;
+  $('#kapokView').setAttribute('aria-pressed',String(kapokFollow));
+  wallDist=.7;lookAt=0;dirty=true;updateGame();request();
+  if(!imported)indicate9('已回到上次漫游的位置',1.8)
+ }
+}
+function applySave33(){
+ localBook=profile33.read('stamps')||[];
+ story11=profile33.read('memories')||{};
+ reunion14.restore(profile33.read('reunion'));
+ $('#score9').textContent=localBook.length+' / 6';remember11()
+}
+function wear33(look){
+ if(partsData)CampusWardrobe.apply(partsData,partTable,look);
+ request()
+}
+profile33=makeProfile({
+ get people(){return locals11},request,change:wear33,
+ preview(look,show){
+  trying33=show;turn33=.26;previewYaw33=yaw;
+  if(show){
+   // Pick a free viewing direction without rotating the actual walker.
+   let best=0;
+   for(let i=0;i<16;i++){
+    const a=yaw+i*pi/8;
+    let d=.18;
+    for(;d<3.8;d+=.12){
+     const x=walker[0]+d*sin(a),y=walker[1]-d*cos(a);
+     if(occupied(x,y,walker[2]-.52)||occupied(x,y,walker[2]-.08))break
+    }
+    if(d>best){best=d;previewYaw33=a}
+   }
+  }
+  request()
+ },
+ turn(){turn33+=pi},closed(){trying33=false;reset33();cv.focus({preventScroll:true})},
+ imported(){lastWalk33='';applySave33();restoreWalk33(true)},
+ visitFriend(id){meet11(locals11.findIndex(p=>p.id===id))},visitXie(){travel('xie')}
+});
+for(const [key,value] of [['stamps',localBook],['memories',story11],['reunion',reunion14.progress]]){
+ if(profile33.read(key)===undefined)profile33.save(key,value)
+}
+if(profile33.read('lunch')===undefined){
+ const old={};
+ try{
+  for(const stair of ['west','east'])for(const type of ['Best','Stairs']){
+   const score=Number(localStorage.getItem('real20.lunch30-'+stair+'-'+type.toLowerCase()));
+   if(score>0&&score<1e7)old[stair+type]=score
+  }
+ }catch{}
+ profile33.save('lunch',old)
+}
+applySave33();
+$('#profileEntry33').onclick=()=>{
+ if(!ready||mode!=='walk'||lunch21.active||jianzi33.active)return;
+ saveWalk33(true);reset33();profile33.open()
+};
+jianzi33=makeJianzi({
+ part:part9,face:face9,shadow:contact22,light:lightColor9,allowed:allowed9,occupied,inside:inView9,
+ get walker(){return [walker[0],walker[1],walker[2]-eyeHeight]},
+ get camera(){return eye},get space(){return stream9.length-offset9},get time(){return gameTime},
+ get angle(){return yaw},get heading(){return heroDir},get look(){return profile33.look},
+ get active(){return mode==='walk'&&!lunch21.active&&!photoMode&&!profile33.visible&&active11<0},
+ lower29(name,x,y,z,a,size,knee,leg){
+  const [start,count]=partTable[name],shin=count-540;
+  part9(name,...knee,a,size,leg.calf,0,.01,.471,0,0,null,[start,shin]);
+  part9(name,x-sin(a)*leg.ankleY,y+cos(a)*leg.ankleY,z+leg.ankleZ-.08*size,
+   a,size,leg.pitch,0,0,.08,0,0,null,[start+shin,540])
+ },
+
+ tone:tone9,request,reset:reset33,complete(result){return profile33.record(result)}
+});
+window.addEventListener('pagehide',()=>saveWalk33(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveWalk33(true)});
+
 begin();
 })();
