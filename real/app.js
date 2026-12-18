@@ -976,7 +976,7 @@ function travel(name,idx=-1){
  if(name==='lecture'||name==='gallery'||name==='class'){tilt=.092;camDist=3.65}
  if(name==='class'){walker=[100.5,65.24,1.174+eyeHeight];tilt=.125;camDist=4.45}
  if(name==='lift'){tilt=-.183;camDist=5.22}
- if(name==='field'){yaw=.333;tilt=.188;camDist=4.256}
+ if(name==='field'){yaw=typeof radio41!=='undefined'&&radio41?.present()?-.007:.333;tilt=.188;camDist=4.256}
  if(name==='dorm'){tilt=-.081;camDist=4.72}
  if(name==='wash'){tilt=.207;camDist=6.06}
  if(name==='shop'){camDist=4.44;tilt=.121}
@@ -1017,7 +1017,7 @@ function travel(name,idx=-1){
  trees=true;$('#trees').classList.add('on');
  history.replaceState(null,'','#walk-'+(idx>0?idx:home));
  modes();updateGame();request();cv.focus({preventScroll:true})
- if(home==='field'&&typeof radio41!=='undefined'&&radio41)indicate9(radio41.present()?'拿着蓝色测向机的陈老师就在前面。':'无线电测向 · 放学后 17:00 至 18:37 前找陈老师。',4);
+ if(home==='field'&&typeof radio41!=='undefined'&&radio41)indicate9(radio41.present()?'陈老师在北侧球门右边，手里拿着蓝色测向机。':'无线电测向 · 放学后 17:00 至 18:37 前到北侧球网旁找陈老师。',4);
  if(home==='gymStage'&&!gym33.rehearsal)indicate9('街舞社 17:00 至天黑前排练 · 点时钟可快进到日落',4)
 }
 function walk(){
@@ -1032,7 +1032,10 @@ function move(dx,dy,airborne=false){
   let [x,y,h]=walker;
   for(const [u,v] of [[vx,vy],...(Math.abs(vx)>=Math.abs(vy)?[[vx,0],[0,vy]]:[[0,vy],[vx,0]])]){
    if(Math.abs(u)+Math.abs(v)<1e-9)continue;
-   if(typeof radio41!=='undefined'&&radio41?.present()&&!route9.length&&hyp(x+u+67.35,y+v+41.8)<.43&&hyp(x+u+67.35,y+v+41.8)<hyp(x+67.35,y+41.8))continue;
+   if(typeof radio41!=='undefined'&&radio41?.present()&&!route9.length){
+    const [cx,cy]=CampusArdf41.coach,d=hyp(x+u-cx,y+v-cy);
+    if(d<.43&&d<hyp(x-cx,y-cy))continue
+   }
    const z=allowed9(x+u,y+v,h-eyeHeight);
    if(CampusPlaces.canStep(h-eyeHeight,z)){walker=[x+u,y+v,z+eyeHeight];break}
   }
@@ -2268,7 +2271,7 @@ function drawCoach41(x,y,z,yaw,t,near){
 function radioWorld41(){
  if(!radio41.present())return;
  const [cx,cy,cz]=CampusArdf41.coach,d=near9(cx,cy);
- if(d<46&&inView9(cx,cy,cz+.95,1.33))drawCoach41(cx,cy,cz,d<6?Math.atan2(cx-walker[0],walker[1]-cy):-2.419,gameTime,d<3.25&&!radio41.active);
+ if(d<62&&inView9(cx,cy,cz+.95,1.33))drawCoach41(cx,cy,cz,d<6?Math.atan2(cx-walker[0],walker[1]-cy):-2.419,gameTime,d<3.25&&!radio41.active);
  if(!radio41.playing)return;
  const white=lightColor9([.98,.98,.93]),orange=lightColor9([1,.325,.031]),steel=lightColor9([.22,.29,.32]),blue=lightColor9([.06,.34,.71]);
  function box(x,y,z,w,h,u,c){
@@ -4485,9 +4488,9 @@ async function begin(){
     if(!ready){$('#poster').src=thumbs[4];return}
     school.minute=17*60+5;school.to=null;sample20();climate();skyBadge9();
     travel('field');
-    walker=spawn9(-66.20,-43.10,.22);aimZ=walker[2]-eyeHeight;
-    yaw=heading=heroDir=.39;tilt=.145;updateGame();
-    indicate9('放学后的操场 · 找手拿蓝色测向机的陈老师',4.3);request();return
+    walker=spawn9(-61.4,-3.92,.2);aimZ=walker[2]-eyeHeight;
+    yaw=heading=heroDir=.67;tilt=.145;updateGame();
+    indicate9('北侧球网 · 找手拿蓝色测向机的陈老师',4.3);request();return
    }
    if(reunion14.deeplink(hash))return;
    const friend=locals11.findIndex(p=>hash==='meet-'+p.id);
