@@ -1,0 +1,32 @@
+#rf41 dialog#rfDialog.ticket41 {
+ box-sizing:border-box;pointer-events:auto;touch-action:pan-y pinch-zoom;position:fixed;inset:0;margin:auto;padding:0;
+ width:min(24rem,calc(100vw - 24px));height:fit-content;max-width:none;
+ max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+ color:#1b2823;background:transparent;border:0;border-radius:0;
+ box-shadow:none;backdrop-filter:none;scrollbar-width:thin;outline:none;
+}
+#rf41 #rfDialog.ticket41::backdrop{background:#081d1cbd;backdrop-filter:blur(4px)}
+#rf41 #rfDialog.ticket41 .rf-paper{padding:0;margin:0 auto;width:100%}
+#rf41 #rfDialog.ticket41 #rfTitle{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#rf41 #rfDialog.ticket41 img{
+ display:block;width:100%;height:auto;max-height:none;pointer-events:auto;
+ -webkit-touch-callout:default;user-select:auto;touch-action:pan-y pinch-zoom;
+}
+#rf41 #rfDialog.ticket41 .rf-paper-actions{
+ display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;
+ padding:10px 0 1px;margin:0;position:sticky;bottom:0;
+ background:linear-gradient(transparent,#132a28 36%);border:0;
+}
+#rf41 #rfDialog.ticket41 .rf-paper-actions :is(a,button){
+ display:flex;align-items:center;justify-content:center;color:#fff;
+ background:#174642;border:1px solid #c6e4dc66;border-radius:12px;
+ min-width:0;width:100%;min-height:46px;margin:0;padding:6px 2px;font:600 .91rem/1.4 system-ui,sans-serif;
+ cursor:pointer;white-space:nowrap;box-sizing:border-box;text-decoration:none;
+ pointer-events:auto;touch-action:manipulation
+}
+#rf41 #rfDialog.ticket41 .rf-paper-actions a{background:#ffdfa0;color:#402c10}
+#rf41 #rfDialog.ticket41 .rf-paper-actions :focus-visible{outline:3px solid #76c9c4;outline-offset:-4px}
+@media(prefers-reduced-motion:no-preference){
+ #rf41 #rfDialog.ticket41[open] .rf-paper{animation:rfPrint41 .55s ease-out both}
+ @keyframes rfPrint41{from{clip-path:inset(0 0 99% 0)}to{clip-path:inset(0)}}
+}

@@ -7,6 +7,7 @@ let mode='orbit',sel=0,labels=true,trees=true,ready=false,frame=0,gl,program,lig
 const pi=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),wld=p=>[p[0],-p[1],p[2]],scale=(a,s)=>a.map(v=>v*s),add=(a,b)=>a.map((v,i)=>v+b[i]);
 let center=[0,0,0],yaw=0,tilt=1,distance=380,lens=30,eye,F,R,U,fac,wide=480,walker,iw,ih,keys=new Set(),last=0,firstTouch=true,active=new Map(),pinch=0,mute=0;
 let contact16;
+let radio41=null;
 // Decode independent SS16 blocks straight into the final vertex buffer.
 // A decoded region can be released before the next one arrives.
 function scene16(extra=0){
@@ -395,7 +396,7 @@ function jumpTime20(to,season,locked){
  sample20();climate();skyBadge9();request()
 }
 function stepClock20(dt){
- if(school.menu||photoMode)return;
+ if(school.menu||photoMode||typeof radio41!=="undefined"&&radio41?.active)return;
  const jumping=school.to!==null;
  if(jumping){
   school.progress=Math.min(1,school.progress+dt/school.seconds);
@@ -1016,6 +1017,7 @@ function travel(name,idx=-1){
  trees=true;$('#trees').classList.add('on');
  history.replaceState(null,'','#walk-'+(idx>0?idx:home));
  modes();updateGame();request();cv.focus({preventScroll:true})
+ if(home==='field'&&typeof radio41!=='undefined'&&radio41)indicate9(radio41.present()?'拿着蓝色测向机的陈老师就在前面。':'无线电测向 · 放学后 17:00 至 18:37 前找陈老师。',4);
  if(home==='gymStage'&&!gym33.rehearsal)indicate9('街舞社 17:00 至天黑前排练 · 点时钟可快进到日落',4)
 }
 function walk(){
@@ -1030,6 +1032,7 @@ function move(dx,dy,airborne=false){
   let [x,y,h]=walker;
   for(const [u,v] of [[vx,vy],...(Math.abs(vx)>=Math.abs(vy)?[[vx,0],[0,vy]]:[[0,vy],[vx,0]])]){
    if(Math.abs(u)+Math.abs(v)<1e-9)continue;
+   if(typeof radio41!=='undefined'&&radio41?.present()&&!route9.length&&hyp(x+u+67.35,y+v+41.8)<.43&&hyp(x+u+67.35,y+v+41.8)<hyp(x+67.35,y+41.8))continue;
    const z=allowed9(x+u,y+v,h-eyeHeight);
    if(CampusPlaces.canStep(h-eyeHeight,z)){walker=[x+u,y+v,z+eyeHeight];break}
   }
@@ -2147,6 +2150,167 @@ function weatherGeometry12(){
  fall12(true,wx12.flakes);fall12(false,wx12.rain)
 }
 
+// Trackside coach. Positive local Y points ahead. The original V40 adult
+// face ends at triangle 2828; the following 396 triangles are the hairstyle.
+function drawCoach41(x,y,z,yaw,t,near){
+ const {sin,cos,PI}=Math,cs=cos(yaw),sn=sin(yaw),size=1.035;
+ if(stream9.length-offset9<203000)return;
+ t=typeof matchMotion18!=='undefined'&&matchMotion18.matches?0:t;
+ // Requesting a greeting winds the arm up and down; no snap when range changes.
+ const s=drawCoach41.anim||(drawCoach41.anim={arrived:-80,close:false});
+ if(near&&!s.close&&t-s.arrived>2.4)s.arrived=t;
+ s.close=!!near;
+ const elapsed=t-s.arrived,greet=elapsed<2.3&&elapsed>=0?Math.sin(PI*elapsed/2.3)**2:0;
+ const scan=sin(t*1.12)*.28+sin(t*1.87)*.085,breath=.004*sin(t*2.48);
+ const local=(u,v,h)=>[x+(u*cs-v*sn)*size,y+(u*sn+v*cs)*size,z+(h+breath)*size];
+ const emit=(name,p,a,rx=0,rz=0,py=0,pz=0,px=0,range=null)=>part9(name,...p,a,size,rx,rz,py,pz,0,px,null,range);
+ contact22(x,y,z+.009,.31,.215);
+ const torso=local(0,0,0);
+ for(const side of [-1,1]){
+  emit('thigh0d'+side,[x,y,z],yaw);
+  emit('calf0d'+side,[x,y,z],yaw);
+  const p=local(.096*side,.04,0);contact22(p[0],p[1],z+.009,.099,.146)
+ }
+ // Recolour only the current frame's fabric. Keep the piping and crest,
+ // skip the two tie faces and leave the skin, collar, and trousers alone.
+ function jersey(i,n){
+  for(let end=i+n*18;i<end;i+=6){
+   stream9[i+3]*=.047;stream9[i+4]*=.435;stream9[i+5]*=.414
+  }
+ }
+ const [shirt,N]=partTable.shirt213,start=offset9;
+ emit('shirt213',torso,yaw,0,0,0,0,0,[shirt,1172]);
+ emit('shirt213',torso,yaw,0,0,0,0,0,[shirt+1174,N-1174]);
+ jersey(start,768);
+ const turn=near?.042*sin(t*1.8):scan*.54,nod=.015*cos(t*2.3)-.055*(near?1:.4)-.036*greet;
+ const head=offset9;
+ emit('person1head',torso,yaw+turn,nod,0,.016,1.469,0,[partTable.person1head[0],2828]);
+ // Bend the two lip corners up without editing the shared teacher mesh.
+ const hc=cos(yaw+turn),hs=sin(yaw+turn);
+ for(const f of [1104,2116,2708]){
+  const end=f===2708?2828:f+32;
+  for(let i=head+f*18;i<head+end*18;i+=6){
+   const d=((stream9[i]-x)*hc+(stream9[i+1]-y)*hs)/(.026*size);
+   stream9[i+2]+=.0065*d*d*size
+  }
+ }
+ const dark=lightColor9([.085,.119,.151]),gold=lightColor9([.98,.69,.17]),ivory=lightColor9([.96,.97,.92]),teal=lightColor9([.05,.14,.16]);
+ for(const side of [-1,1])cord9(local(side*.078,.10,1.423),local(0,.15,1.215),.0058,teal);
+ rect9(local(-.017,.153,1.22),local(.017,.153,1.22),local(.017,.153,1.19),local(-.017,.153,1.19),gold);
+ cord9(local(0,.153,1.193),local(0,.157,1.162),.009,dark);
+ // Independent elbow pivots keep the radio and cable coupled to a hand
+ // through the complete search sweep. The other arm waves at a passer-by.
+ let grip;
+ for(const side of [-1,1]){
+  const right=side===1;
+  const arm=right?.32+.053*sin(t*1.15):.033+.61*greet+.045*sin(t*1.18);
+  const roll=right?-.064-.13*scan:.117+.90*greet;
+  const bend=right?2.14+.124*sin(t*1.37):.118+2.76*greet;
+  const fore=right?.12+.44*scan:roll*(1-greet)+greet*(.18+.32*sin(elapsed*10));
+  const h=.013*sin(arm)-.281*cos(arm),v=.013*cos(arm)+.281*sin(arm);
+  const u=.027*side,H=h*cos(roll)-u*sin(roll);
+  const elbowX=.19*side+u*cos(roll)+h*sin(roll),elbowZ=1.356+H;
+  const sleeve=offset9;
+  emit('sleeve3d'+side,torso,yaw,arm,roll,0,1.356,side*.19);
+  jersey(sleeve+80*18,320);
+  emit('hand21'+side,local(elbowX-.217*side,v-.013,elbowZ-1.075),yaw,bend,fore,.013,1.075,side*.217);
+  if(right){
+   const K=.044*sin(bend)-.295*cos(bend);
+   grip=[elbowX-.043*cos(fore)+K*sin(fore),v+.044*cos(bend)+.295*sin(bend)+.024,elbowZ+.043*sin(fore)+K*cos(fore)+.017]
+  }
+ }
+ const az=.1+scan*1.37,c=cos(az),d=sin(az);
+ const radio=(u,v,h)=>local(grip[0]+u*c-v*d,grip[1]+v*c+u*d,grip[2]+h);
+ const blue=[.085,.39,.788],dial=[.97,.18,.096],steel=[.77,.838,.886];
+ function box(u,v,h,w,l,b,color){
+  const p=(i,j,k)=>radio(u+w*i*.5,v+l*j*.5,h+b*k*.5);
+  const A=p(-1,-1,-1),B=p(1,-1,-1),C=p(1,1,-1),D=p(-1,1,-1),E=p(-1,-1,1),F=p(1,-1,1),G=p(1,1,1),H=p(-1,1,1);
+  rect9(D,C,G,H,lightColor9(color,.99));rect9(B,A,E,F,lightColor9(color,.84));
+  rect9(A,D,H,E,lightColor9(color,.78));rect9(C,B,F,G,lightColor9(color,.85));
+  rect9(E,H,G,F,lightColor9(color,1.15));rect9(C,D,A,B,lightColor9(color,.62))
+ }
+ // PJ-80 with a horizontal ferrite tube, red tuning/volume knobs and
+ // separate telescoping sense whip. A loop of insulated lead goes to his ear.
+ box(0,0,0,.076,.042,.161,blue);
+ box(0,.021,.002,.068,.003,.14,[.062,.308,.661]);
+ function barrel(u,v,h,w,r,color){
+  const pt=(k,i)=>radio(u+k*w*.5,v+r*sin(i*PI/5),h+r*cos(i*PI/5));
+  const cap=lightColor9(color,.84);
+  for(let i=0;i<10;i++){
+   const a=pt(-1,i),b=pt(1,i),p=pt(1,i+1),q=pt(-1,i+1);
+   rect9(a,b,p,q,lightColor9(color,.87+.22*cos((i+.5)*PI/5)));
+   face9(a,q,radio(u-w*.5,v,h),cap);face9(p,b,radio(u+w*.5,v,h),cap)
+  }
+ }
+ barrel(0,0,.066,.126,.013,blue);
+ for(const h of [.033,-.004])barrel(.048,0,h,.021,.0101,dial);
+ // Fingers fold around the lower half, leaving the two knobs exposed.
+ for(let i=0;i<4;i++){
+  const h=-.018-.014*i,w=.039-.003*i,skin=[.855,.606,.457];
+  barrel(.038,.007,h,.016,.016,skin);
+  barrel(.038-w*.5,.023,h,w,.0078,skin)
+ }
+ barrel(-.043,0,.033,.012,.007,dial);
+ box(0,.023,.046,.048,.002,.006,[.98,.99,.92]);
+ box(0,.023,.035,.036,.002,.003,[1,.742,.17]);
+ for(let i=-2;i<=2;i++)box(i*.008,.023,.011,.003,.002,i%2?.005:.009,steel);
+ box(-.018,0,.083,.012,.012,.013,steel);
+ cord9(radio(-.018,0,.085),radio(-.018,0,.184),.003,ivory);
+ cord9(radio(-.018,0,.184),radio(-.018,0,.266),.0018,ivory);
+ box(-.018,0,.267,.006,.006,.009,[.105,.135,.157]);
+ const ear=[x+(.093*hc-.013*hs)*size,y+(.093*hs+.013*hc)*size,z+size*(1.568+breath)];
+ const lead=[ear,local(.117,.064,1.45),local(.17,.15,1.324),local(.225,.247,1.212),local(.247,.30,1.191),local(.281,.36,1.218),radio(.078,.013,.017),radio(.057,.011,.086),radio(.019,0,.089),radio(.019,0,.076)];
+ for(let i=1;i<lead.length;i++)cord9(lead[i-1],lead[i],.0022,dark);
+ cord9(ear,[ear[0]+hc*.008,ear[1]+hs*.008,ear[2]-.016],.009,dark)
+}
+
+// Render real depth-tested flags, never a map pin on the hidden transmitters.
+function radioWorld41(){
+ if(!radio41.present())return;
+ const [cx,cy,cz]=CampusArdf41.coach,d=near9(cx,cy);
+ if(d<46&&inView9(cx,cy,cz+.95,1.33))drawCoach41(cx,cy,cz,d<6?Math.atan2(cx-walker[0],walker[1]-cy):-2.419,gameTime,d<3.25&&!radio41.active);
+ if(!radio41.playing)return;
+ const white=lightColor9([.98,.98,.93]),orange=lightColor9([1,.325,.031]),steel=lightColor9([.22,.29,.32]),blue=lightColor9([.06,.34,.71]);
+ function box(x,y,z,w,h,u,c){
+  const a=[x-w,y-h,z],b=[x+w,y-h,z],v=[x+w,y+h,z],e=[x-w,y+h,z],top=[a,b,v,e].map(([p,q])=>[p,q,z+u]);
+  rect9(...top,c);
+  for(let k=0;k<4;k++){const j=(k+1)%4,r=[a,b,v,e];rect9(r[k],r[j],top[j],top[k],scale(c,k%2?.72:.86))}
+ }
+ function station([x,y,z],gate,done,id){
+  const dist=near9(x,y);
+  if(dist>(gate?42:24)||!inView9(x,y,z+.77,1.1))return;
+  const h=z+(gate?1.06:.79);
+  contact22(x,y,z+.014,.163,.125);
+  box(x,y,z,.024,.024,h-z,steel);
+  box(x,y,h,.075,.066,.038,blue);
+  spot9(x,y,h+.039,.046,.046,white,12);
+  spot9(x,y,h+.040,.035,.035,done?[.15,.85,.34]:[.54,.62,.67],12);
+  if(gate){
+   const col=id===-1?[.02,.59,.34]:[.89,.15,.083];
+   box(x,y,z+.39,.245,.034,.48,col);
+   box(x,y,z+.415,.25,.039,.024,white);box(x,y,z+.824,.25,.039,.023,white);
+   for(let side of [-1,1]){
+    const at=(i,j)=>[x+i,y+side*.037,z+.63+j];
+    if(id===-1)face9(at(-.077,-.12),at(.12,0),at(-.077,.12),white);
+    else for(let i=-2;i<2;i++)for(let j=-2;j<2;j++)if((i+j)%2===0){
+     const a=i*.065,b=j*.065;rect9(at(a,b),at(a+.065,b),at(a+.065,b+.065),at(a,b+.065),white)
+    }
+   }
+   return
+  }
+  // Three 15 cm squares, each split white/orange along the diagonal.
+  const top=h-.132,r=.15/Math.sqrt(3),corner=j=>[x+r*cos(j*TAU/3+.29),y+r*sin(j*TAU/3+.29),top];
+  for(let j=0;j<3;j++){
+   const a=corner(j),b=corner(j+1),u=[a[0],a[1],top-.15],v=[b[0],b[1],top-.15];
+   face9(a,b,u,white);face9(u,b,v,done?steel:orange);
+   cord9([x,y,h],a,.0017,white)
+  }
+ }
+ station(CampusArdf41.startGate,true,radio41.racing,-1);
+ station(CampusArdf41.finishGate,true,false,5);
+ if(radio41.racing)for(const f of radio41.points)station(f.p,false,f.done,f.i)
+}
+
 function dynamics9(){
  offset9=0;pondHi16=roomLo28=roomHi28=0;if(mode==='plan')return;
  rings9=rings9.filter(a=>gameTime-a[2]<1.85);food9=food9.filter(a=>gameTime-a[2]<6);
@@ -2162,6 +2326,7 @@ function dynamics9(){
   try{player9();drawPair35()}finally{warm9=oldTint;sun9=oldSun}
  }else player9();
  lunch21.draw();jianzi33?.draw();
+ if(typeof radio41!=="undefined"&&radio41)radioWorld41();
  classmate39();
  if(!pairActive35())friendsDraw11();
  if(mode==='walk'&&!lunch21.active&&!jianzi33?.active&&!group11&&!trying33&&!pairActive35())evening35?.draw({
@@ -2363,14 +2528,15 @@ function animate9(now){
   if(lunch21.active)gym33?.tick(dt,walker[0],walker[1],walker[2]-eyeHeight);
   if(lunch21.active&&elapsed>.105&&elapsed<1.95){
    lunch21.step(Math.min(lunch21.airHeight!=null?.155:.62,elapsed))
-  }else lunch21.step(dt);
+  }else if(!radio41?.active||radio41.playing)lunch21.step(dt);
+   radio41?.tick();
    if(!lunch21.active)saveWalk33(false)
   }
   wx12.indoors=open12(walker[0],walker[1],walker[2]-.11)===0
  }
  updateNight34(dt,skipping34);
  if(encounter35){
-  const can=mode==='walk'&&walker&&!document.hidden&&!skipping34&&!photoMode&&!school.menu&&!profile33.visible&&!lunch21.active&&!jianzi33.active&&active11<0&&pop9.hidden&&!ride26&&!reunion14.locked()&&!route9.length&&!lookAt&&proof18.open===false;
+  const can=!radio41?.active&&mode==='walk'&&walker&&!document.hidden&&!skipping34&&!photoMode&&!school.menu&&!profile33.visible&&!lunch21.active&&!jianzi33.active&&active11<0&&pop9.hidden&&!ride26&&!reunion14.locked()&&!route9.length&&!lookAt&&proof18.open===false;
   encounter35.step(can?[walker[0],walker[1],walker[2]-eyeHeight]:null,school.minute,dt,!!can,skipping34)
  }
  const live=school.to!==null||mode==='walk'||[4,35,38,42,44,58,120,121,123,124,140,141].includes(sel)||weatherLive12();
@@ -2509,7 +2675,7 @@ function clock20(){
 }
 $('#sky9').onclick=clock20;
 window.addEventListener('keydown',e=>{
- if(lunch21.active||school.menu)return;if(school.to!==null){e.preventDefault();e.stopImmediatePropagation();return}
+ if(lunch21.active||radio41?.active||school.menu)return;if(school.to!==null){e.preventDefault();e.stopImmediatePropagation();return}
  if(!e.target.matches('input,textarea,select')&&!reunion14.locked()&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='j'){e.preventDefault();e.stopImmediatePropagation();clock20()}
 },true);
 
@@ -2577,12 +2743,12 @@ function updateGame(){
  const dance34=gym33?.rehearsal&&x>=64.08&&x<=66.25&&y>=-44.64&&y< -30.08&&Math.abs(z-eyeHeight-4.78)<.18;
  if(!dance34)watching34=false;
  const dormAction=dorm35?.action?.(x,y,z-eyeHeight);
- let kind=route9.length?'stop':encounter35?.near?'hello39':dormAction?'door35':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
+ let kind=route9.length?'stop':typeof radio41!=='undefined'&&radio41?.nearby()?'radio41':encounter35?.near?'hello39':dormAction?'door35':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
  const second=!!(choice19?.down&&(kind==='climb'||kind==='upgym'));
  if($('#down19').hidden===second)$('#down19').hidden=!second;
  if(kind!==actType||kind==='door35'&&$('#act9 strong').textContent!==dormAction||kind==='climb'&&$('#act9 strong').textContent!==choice19.verb){
   $('#act9').toggleAttribute?.('data-kick',kind==='kick33');
-  $('#act9 strong').textContent=({hello39:'打招呼',door35:dormAction,dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
+  $('#act9 strong').textContent=({radio41:'和陈老师聊聊',hello39:'打招呼',door35:dormAction,dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
  }
  if(route9.length&&route9.info20){
   let u=x,v=y,h=z-eyeHeight,d=0;for(const [a,b,c=h] of route9){d+=hyp(u-a,v-b,h-c);u=a;v=b;h=c}
@@ -2615,6 +2781,8 @@ function feed9(x,y,manual=false){
 function action9(){
  if(mode!=='walk')return;
  hidePop();
+ if(typeof radio41!=='undefined'&&radio41?.active)return;
+ if(actType==='radio41'){radio41.begin();return}
  if(actType==='hello39'){greet39();return}
  if(actType==='stop'){route9=[];updateGame()}
  else if(actType==='door35'){
@@ -2672,7 +2840,7 @@ $('#down19').onclick=()=>guide19(choice19?.down);
 let clickOrigin9=null;
 cv.addEventListener('pointerdown',e=>{hidePop();clickOrigin9=active.size>1?null:[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{
- if(lunch21.active||ride26||active11>=0||!clickOrigin9||mode==='plan'||!ready||photoMode||hyp(e.clientX-clickOrigin9[0],e.clientY-clickOrigin9[1])>6)return;
+ if(radio41?.active||lunch21.active||ride26||active11>=0||!clickOrigin9||mode==='plan'||!ready||photoMode||hyp(e.clientX-clickOrigin9[0],e.clientY-clickOrigin9[1])>6)return;
  const npc=nearFriend11(),p=locals11[npc];
  if(p){const v=aView(p.x,p.y,p.z+.96);if(v&&Math.abs(e.clientX-v[0])<fac*.51/v[2]&&Math.abs(e.clientY-v[1])<fac/v[2]){speak11(npc);return}}
  const dx=(e.clientX-iw*.5)/fac,dy=(ih*.5-e.clientY)/fac,v=add(add(F,scale(R,dx)),scale(U,dy));
@@ -3093,7 +3261,7 @@ window.addEventListener('keydown',e=>{
   if(k===' '&&document.activeElement.tagName==='BUTTON'){e.stopImmediatePropagation();return}
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(k==='escape')finishTalk11();else if(/^[1-4]$/.test(k))choices11[+k-1]?.click();else if(k===' '&&$('#bar11'))choices11[0]?.click()
- }else if(!reunion14.locked()&&k==='f'&&!e.repeat&&nearFriend11()>=0){e.preventDefault();e.stopImmediatePropagation();speak11(nearFriend11())}
+ }else if(!radio41?.active&&!reunion14.locked()&&k==='f'&&!e.repeat&&nearFriend11()>=0){e.preventDefault();e.stopImmediatePropagation();speak11(nearFriend11())}
 },true);
 function say11(text,options,extra='',gift=false){
  ++epoch11;const i=active11,p=locals11[i],fresh=gift&&!story11[p.id];
@@ -3299,10 +3467,10 @@ cv.onpointermove=e=>{
 };
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{active.delete(e.pointerId);if(e.type==='pointercancel')clickOrigin9=null};
 let keysMap={arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
-window.onkeydown=e=>{if(photoMode||proof18.open||e.key==='Escape'||e.target.matches('input,select')||e.ctrlKey||e.metaKey)return;let k=e.key.toLowerCase();k=keysMap[k]||k;if((['a','w','s','d'].includes(k)||lunch21.active&&['q','r'].includes(k))&&mode==='walk'){keys.add(k);request()}};
+window.onkeydown=e=>{if(photoMode||proof18.open||e.key==='Escape'||e.target.matches('input,select')||e.ctrlKey||e.metaKey)return;let k=e.key.toLowerCase();k=keysMap[k]||k;if((['a','w','s','d'].includes(k)||(lunch21.active||radio41?.playing)&&['q','r'].includes(k))&&mode==='walk'){keys.add(k);request()}};
 window.onkeyup=e=>{let k=e.key.toLowerCase();keys.delete(keysMap[k]||k)};window.onblur=()=>{activeJoy20=null;keys.clear();active.clear();stick=[0,0];joy.firstElementChild.style.transform='none'};document.addEventListener('visibilitychange',()=>{wx12.next=0;last=performance.now();if(document.hidden)window.onblur();else request()});
 all('[data-k]').forEach(b=>{b.style.touchAction='none';b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k);request()};b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>keys.delete(b.dataset.k)});
-let compact=innerWidth/innerHeight<.91;window.onresize=()=>{let b=innerWidth/innerHeight<.91;if(b!==compact&&sel===0&&!photoMode&&!proof18.open)go(0);compact=b;modes();request()};
+let compact=innerWidth/innerHeight<.91;window.onresize=()=>{let b=innerWidth/innerHeight<.91;if(b!==compact&&sel===0&&!photoMode&&!proof18.open&&!radio41?.active)go(0);compact=b;modes();request()};
 const sunSrc=`
 uniform highp vec3 sun;
 vec3 sunPoint(vec3 p){
@@ -4306,13 +4474,22 @@ async function begin(){
  try{
   $('#waypoint').onchange=e=>go(Number(e.target.value));
   const pickScene=()=>{
+   if(radio41?.active)radio41.end();
    if(jianzi33.active)jianzi33.end();
    if(profile33.visible)profile33.close();
    const hash=location.hash.slice(1);if(ride26)leave26();
    if(lunch21.active)lunch21.end(false);
    if(hash==='uniform'||hash==='teamss'||hash==='lunch'||hash==='canteen'||hash==='gym-run'){
     if(ready)lunch21.visit(hash);else $('#poster').src=thumbs[hash==='lunch'?139:hash==='canteen'?18:89];return
-   }if(reunion14.locked())reunion14.back();if(reunion14.deeplink(hash))return;
+   }if(reunion14.locked())reunion14.back();if(hash==='radio'){
+    if(!ready){$('#poster').src=thumbs[4];return}
+    school.minute=17*60+5;school.to=null;sample20();climate();skyBadge9();
+    travel('field');
+    walker=spawn9(-66.20,-43.10,.22);aimZ=walker[2]-eyeHeight;
+    yaw=heading=heroDir=.39;tilt=.145;updateGame();
+    indicate9('放学后的操场 · 找手拿蓝色测向机的陈老师',4.3);request();return
+   }
+   if(reunion14.deeplink(hash))return;
    const friend=locals11.findIndex(p=>hash==='meet-'+p.id);
    if(friend>=0){if(ready)meet11(friend);else $('#poster').src=thumbs[spots.find(p=>p[0]===locals11[friend].spot)[5]];return}
    if(hash&&preset[Number(hash)])go(+hash);
@@ -5079,7 +5256,7 @@ const reunion14=(()=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   const k=e.key.toLowerCase();
   if(!shell.open){
-   if(lunch21.active||!ready||photoMode||active11>=0||lightbox.open||e.target.matches('input,select')||e.repeat)return;
+   if(radio41?.active||lunch21.active||!ready||photoMode||active11>=0||lightbox.open||e.target.matches('input,select')||e.repeat)return;
    if(k==='t'&&!near.hidden&&mode==='walk'){e.preventDefault();e.stopImmediatePropagation();nearby()}
    return
   }
@@ -5188,7 +5365,7 @@ function reset33(){
 }
 let lastWalk33='',saveAt33=-1;
 function saveWalk33(force){
- if(!ready||mode!=='walk'||!walker||ride26||lookAt||photoMode||active11>=0||lunch21.active||jianzi33.active||profile33.visible||reunion14.locked())return;
+ if(!ready||mode!=='walk'||!walker||ride26||lookAt||photoMode||active11>=0||lunch21.active||jianzi33.active||radio41?.active||profile33.visible||reunion14.locked())return;
  if(!force&&gameTime<saveAt33)return;
  saveAt33=gameTime+2;
  const [x,y,h]=walker,z=h-eyeHeight;
@@ -5279,6 +5456,16 @@ jianzi33=makeJianzi({
  },
 
  tone:tone9,request,reset:reset33,complete(result){return profile33.record(result)}
+});
+radio41=CampusArdf41.create({
+ available:()=>ready&&mode==='walk'&&walker&&!ride26&&!lookAt&&!photoMode&&!group11&&!trying33&&!lunch21.active&&!jianzi33.active&&!profile33.visible&&active11<0&&!school.menu&&school.to===null&&!reunion14.locked()&&!social35?.visible&&!encounter35?.open,
+ minute:()=>school.minute,pos:()=>[walker[0],walker[1],walker[2]-eyeHeight],bearing:()=>-yaw,
+ blocked:occupied,motion:()=>sin(heel)*speed,request,clear:reset33,
+ capture:()=>({kapokFollow,zoomEye,tilt,run}),
+ first(){kapokFollow=false;zoomEye=1;tilt=.19;wallDist=.08;aimZ=walker[2]-eyeHeight;updateGame()},
+ restore(s){kapokFollow=s.kapokFollow;zoomEye=s.zoomEye;tilt=s.tilt;wallDist=camDist;run=s.run;
+  $('#run9').setAttribute('aria-pressed',String(run));$('#kapokView').setAttribute('aria-pressed',String(kapokFollow));updateGame()},
+ run(){return run=!run},focus:()=>cv.focus({preventScroll:true})
 });
 patrol34=CampusPatrol.create();
 const nightBar34=$('#nightBar34');
