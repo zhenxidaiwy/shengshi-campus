@@ -81,7 +81,15 @@ const ArdfTicket41=(()=>{
   say('总用时',36,y+145,33,'left',cn,true);say(t.total,583,y+149,54,'right',num,true,ink,370);
   rule(y+190,true);
   say('FINISH   '+t.finishDate+'   '+t.finish,310,y+219,21,'center',num,false,soft);
-  return canvas.toDataURL('image/png')
+  // Blob URLs let the browser save long, high-resolution split sheets without
+  // having to navigate to a multi-megabyte data URL.
+  const data=canvas.toDataURL('image/png');
+  if(typeof window!=='undefined'&&window.URL?.createObjectURL){
+   const decoded=atob(data.slice(data.indexOf(',')+1)),bytes=new Uint8Array(decoded.length);
+   for(let j=0;j<decoded.length;j++)bytes[j]=decoded.charCodeAt(j);
+   return URL.createObjectURL(new Blob([bytes],{type:'image/png'}))
+  }
+  return data
  }
  function show(dlg,result){
   const t=data(result),png=print(t);
@@ -92,7 +100,7 @@ const ArdfTicket41=(()=>{
   image.alt='布台方案 '+t.seed+'，有效找台 '+t.found+'/5，总用时 '+t.total+'。'+(t.missed.length?'漏台 '+t.missed.join('、')+' 号。':'全部完成。')+
     t.rows.map(r=>r[0]+(r[1]?' 次打卡，'+r[1]+' 号台':'')+'，到达 '+r[2]+'，分段 '+r[3]+'，累计 '+r[4]).join('。');
   image.src=png;save.href=png;save.download='省实环游记_无线电测向_'+t.date+'_'+t.finish.replaceAll(':','')+'_方案'+t.seed+'.png';
-  dlg.addEventListener('close',()=>{if(!dlg.open)dlg.classList.remove('ticket41')},{once:true});
+  dlg.addEventListener('close',()=>{if(png.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(png),15000);if(!dlg.open)dlg.classList.remove('ticket41')},{once:true});
   dlg.showModal();dlg.scrollTop=0;
   save.focus({preventScroll:true})
  }

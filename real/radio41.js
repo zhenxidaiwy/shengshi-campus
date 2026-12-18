@@ -241,7 +241,7 @@ const CampusArdf41=(()=>{
     if(!a.muted&&a.off&&now>noticeUntil){note.textContent='听不到声音？点这里开启耳机';note.dataset.retry='1'}
     else if(now>noticeUntil){
      delete note.dataset.retry;
-     const hint=!card.started?'绿牌起点打卡后开始计时':drift>.102?'附近有干扰，换个位置复测。':h.range<5&&!near?'仔细看看脚边的橙白小旗。':'';
+     const hint=!card.started?'绿牌起点打卡后开始计时':drift>.102?'附近有干扰，换个位置复测。':h.range<5&&!near?(idx===5?'终点就在附近，找红色方格牌。':points[idx].done?'这个台已打卡，转动旋钮换台。':'仔细看看脚边的橙白小旗。'):'';
      if(note.textContent!==hint)note.textContent=hint
     }
    }
