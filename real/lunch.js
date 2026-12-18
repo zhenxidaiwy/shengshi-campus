@@ -357,7 +357,7 @@ function makeLunch(g){
  function openDoors(dt){C.stepDoors(dt,g.walker,heat?.racers,g.doorGap)}
  function advance(r,p){
   const z=g.allowed(...p,r.h);
-  if(z==null||Math.abs(z-r.h)>=.262||!crowd.permit(r,p,z,state==='run'?g.walker:null))return false;
+  if(!CampusPlaces.canStep(r.h,z)||!crowd.permit(r,p,z,state==='run'?g.walker:null))return false;
   const d=C.dist(p,r.p);
   if(d>.000001){CampusGait.walk(r,d,p[0],p[1]);r.dir=aim(r.p,p)}
   r.p=p;r.h=z;return true
@@ -918,7 +918,7 @@ function makePassers34(g){
     // Wait instead of intersecting the bear or entering a newly blocked path.
     const yieldTo=(x,y,z)=>Math.abs(r.h-z)<1.45&&Math.hypot(p[0]-x,p[1]-y)<.62&&
       Math.hypot(p[0]-x,p[1]-y)<Math.hypot(r.p[0]-x,r.p[1]-y);
-    if(h!=null&&Math.abs(h-r.h)<.262&&Math.cos(target-r.a)>.53&&!yieldTo(...w)&&
+    if(CampusPlaces.canStep(r.h,h)&&Math.cos(target-r.a)>.53&&!yieldTo(...w)&&
        !g.locals?.some(q=>yieldTo(q.x,q.y,q.z))){
      r.s+=r.dir*ds;r.p=p;r.h=h;advance=dist;
      CampusGait.walk(r,dist,...p,!fast)

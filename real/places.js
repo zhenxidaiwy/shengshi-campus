@@ -163,6 +163,24 @@ const CampusPlaces=(()=>{
  tower('stairs','乐学楼西梯',[],[[143.757,10.736],[143.757,16.574],[141.534,16.574],[141.534,10.736]],[.515,3.99,7.89,11.79,15.69],0);
  tower('flower','乐学楼东梯',['eastFoot'],[[176.79,14.486],[183.15,14.486],[183.15,16.588],[176.79,16.588]],[.65,3.95,7.84,11.73,15.62],-Math.PI/2);
  tower('heng','恒学楼梯口',['hengFoot'],[[146.36,49.646],[140.56,49.646],[140.56,47.701],[146.36,47.701]],Array.from({length:6},(_,i)=>.359+3.9*i),Math.PI/2);
+ // Connect both Le Xue staircases through the open ground floor and offer
+ // clear starts behind the columns in both Wan You galleries.
+ Object.assign(nodes,{
+  lexSouth:[147.8,10.82,.28],lexFront:[147.8,14.486,.52],lexEast:[161,14.486,.515],
+  lexNorth:[161,29.97,.28],lexRear:[147.8,22,.515],lexMiddle:[161,22,.515],
+  wyWest:[64.5,51.15,.50],wyWestEnd:[83,51.15,.50],
+  wyEast:[117.5,51.15,.50],wyEastEnd:[131,51.15,.50],
+  wyApproach:[117.5,48.02,.23],wyOuter:[131,48.02,.047],
+  gymExit:[56.5,-41,.24],gymAisle:[56.5,-46,.24],gymSouth:[44,-46,.24],
+  gymCentre:[44,-32,.24],gymNorth:[25.8,-24,.24],gymRiser:[25.8,-18.33,.84]
+ });
+ chains.push(
+  ['stairs2t0','lexSouth','lexFront','xie','lexEast','eastFoot'],
+  ['lexFront','lexRear','lexMiddle','lexEast'],['lexMiddle','lexNorth'],
+  ['lecture_gezhi1','wyWest','wyWestEnd','lecture_gezhi0'],
+  ['rightDoor','wyApproach','wyEast','wyEastEnd','wyOuter','court2_stairs1'],
+  ['gymFoyer','gymExit','gymAisle','gymSouth','gymCentre','gymNorth','gymRiser']
+ );
  for(const key of [...Object.keys(outdoor.base),...extra.map(x=>x.id)])if(!targets.includes(key))targets.push(key);
  const adjacency={};
  for(const chain of chains)for(let j=1;j<chain.length;j++){
@@ -170,12 +188,16 @@ const CampusPlaces=(()=>{
   (adjacency[a]??=[]).push(b);(adjacency[b]??=[]).push(a)
  }
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ // Per contact, in campus metres. Both directions use the same threshold.
+ // Keep a microscopic tolerance for sums like 4.8 - 4.4 in the float mesh.
+ const maxStep=.48;
+ const canStep=(from,to)=>Number.isFinite(from)&&Number.isFinite(to)&&Math.abs(to-from)<=maxStep+1e-6;
  function pass(a,b,allowed){
   const n=Math.ceil(distance(a,b)/.06);
   let z=a[2];
   for(let i=1;i<=n;i++){
    const next=allowed(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,z,true);
-   if(!Number.isFinite(next)||Math.abs(next-z)>=.262)return false;
+   if(!canStep(z,next))return false;
    z=next
   }
   return Math.abs(z-b[2])<.17
@@ -213,6 +235,6 @@ const CampusPlaces=(()=>{
   }
   return results
  }
- return {lookup,nodes,pass,paths,targets,chains,extra}
+ return {lookup,nodes,pass,paths,targets,chains,extra,maxStep,canStep}
 })();
 if(typeof module!=='undefined')module.exports=CampusPlaces;

@@ -78,7 +78,7 @@ const CampusDorm=(()=>{
   }
   return false
  }
- function floor(x,y,h,planning=false){
+ function floor(x,y,h,planning=false,limit=.48){
   for(const b of blocks){
    if(!nearBlock(b,x,y))continue;
    const e=b.entry,d=abs(x-e.x);
@@ -93,7 +93,7 @@ const CampusDorm=(()=>{
     if(u>s.run+s.turn-.37||abs(v)>s.width/2-.37||u<s.run+.36&&abs(v)<.36)return null;
     for(let k=0;k<5;k++){
      const z=tread(b,s,u,v,k);
-     if(abs(h-z)<.263)return z
+     if(abs(h-z)<=limit+1e-6)return z
     }
     return null
    }
@@ -103,7 +103,7 @@ const CampusDorm=(()=>{
    // Keep the original garden mesh and its accessible points at ground level.
    // On higher storeys the same footprint is an open void behind a rail.
    for(const c of b.courts)if(inRect(c,x,y,k?.38:0))return k?null:undefined;
-   return abs(b.z[k]-h)<.263?b.z[k]:null
+   return abs(b.z[k]-h)<=limit+1e-6?b.z[k]:null
   }
  }
  function occupied(x,y,z){

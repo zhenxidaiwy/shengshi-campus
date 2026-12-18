@@ -268,7 +268,7 @@ function makeProfile(g){
   const friend=met?(gender==='boy'?'林夏':'周屿'):'';
   text('.social35 small',gender?'我 · '+(gender==='boy'?'男生':'女生'):'性别未选择');
   text('.friend35 strong',met?friend+' · '+(couple?'情侣':added?'微信好友':'已相识'):'尚未相遇');
-  text('.friend35>div span',met?'亲密度 '+bond+' / 100':'22:00 至 22:30 去操场散步');
+  text('.friend35>div span',met?'亲密度 '+bond+' / 100':'22:00–22:30 在跑道旁打招呼，或一起走一段');
   const portrait=q('.portrait35');
   portrait.hidden=!met;portrait.dataset.person=met?(gender==='boy'?'girl':'boy'):'';
   portrait.textContent=friend.slice(0,1);

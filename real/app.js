@@ -568,20 +568,21 @@ function clearBody(x,y,z){
 function spanX(y){return 162.67+.59*clamp(Math.max((39.18-y)/1.95,(y-42.39)/2.14),0,1)}
 const levels10=[.515,3.99,7.89,11.79,15.69];
 function stairs10(x,y,old){
- if(y<=9.99&&old<1.04&&x>140.59&&x<144.224)return .137+.126*clamp(1+Math.floor((y-8.799)/.341),0,3);
- const match=levels10.find(h=>Math.abs(old-h)<.27);
- if(y<9.99||y>17.068||x<140.928||x>144.245){
+ if(y<=9.99&&old<1.04&&x>140.59&&x<144.344)return .137+.126*clamp(1+Math.floor((y-8.799)/.341),0,3);
+ const match=levels10.find(h=>CampusPlaces.canStep(old,h));
+ if(y<9.99||y>17.232||x<140.875||x>144.348){
   if(old>2.91&&match&&x>144.194&&x<146.127&&y>10.413&&y<11.04)return match;
   if(old>2.91&&match&&x>145.558&&x<146.121&&y>=11.04&&y<12.81)return match;
   return null
  }
  if(y<11.066)return match??null;
- if(y<=16.081&&Math.abs(x-142.645)<.599)return null;
+ // Divider ends at y=16.12, with a full landing behind it.
+ if(y<=16.39&&Math.abs(x-142.645)<.47)return null;
  const f=clamp((y-11.387)/4.21,0,1);
  for(let i=0;i<4;i++){
   const z=levels10[i],h=levels10[i+1],mid=(h+z)*.5;
   const ground=y>16.081?mid:(x>142.645?z+(mid-z)*f:h+(mid-h)*f);
-  if(Math.abs(ground-old)<.266)return ground
+  if(CampusPlaces.canStep(old,ground))return ground
  }
  return null
 }
@@ -633,28 +634,30 @@ function wanyou19(x,y,old){
  return 3.83+Math.floor(k)*.341+(aisle&&k%1<.5?.173:.341)
 }
 function heng19(x,y,old){
- const level=hengLevels19.find(z=>Math.abs(z-old)<.264);
+ const level=hengLevels19.find(z=>CampusPlaces.canStep(old,z));
  if(x>=147.34){
   // The window and column faces leave a narrow clear lane. Their voxel
   // padding used to overlap, even on the ground floor.
-  if(!level||y<49.005||y>49.55||x>168.61)return old<1?undefined:null;
-  if(y<49.398&&[152.5,157.292,162.084,166.876].some(c=>Math.abs(x-c)<.625))return null;
+  if(!level||y<48.952||y>49.647||x>168.61)return old<1?undefined:null;
+  // Below the first slab the pillar face is y=48.98, the window is
+  // y=49.99. The upper floors have a balustrade rather than these posts.
+  if(old<1&&y<49.313&&[152.5,157.292,162.084,166.876].some(c=>Math.abs(x-c)<.55))return null;
   return level
  }
- if(x<139.88||y<47.18||y>50.13)return old>.72?null:undefined;
+ if(x<139.88||y<47.145||y>50.196)return old>.72?null:undefined;
  if(x>=145.68){
   // The low side of the first landing borders the planting bed.
   if(old<1&&y<48.93)return;
   return level??null
  }
- const mid=x<=141.26,lower=y>=49.17&&y<=50.12,upper=y>=47.24&&y<=48.166;
+ const mid=x<=141.26,lower=y>=49.107&&y<=50.19,upper=y>=47.16&&y<=48.238;
  if(!mid&&!lower&&!upper)return null;
  if(x>=145.232)return level??null;
  const t=clamp((145.232-x)/3.524,0,1);
  const f=mid?.5:lower?t*.5:1-t*.5;
  for(let i=0;i<5;i++){
   const z=hengLevels19[i]+3.9*f;
-  if(Math.abs(z-old)<.264)return z
+  if(CampusPlaces.canStep(old,z))return z
  }
  return null
 }
@@ -688,8 +691,13 @@ function surfaces19(x,y,old){
   if(Math.abs(x+16.57)<.83&&(Math.abs(y+24)<.72||Math.abs(y+50.6)<.72))return null;
   return 1.17
  }
- // West stands: the central platform is reached from either end. Elsewhere
- // only the narrow stair strips provide a step between two full-height rows.
+ // Wooden three-step platform inside the first gym. No exit over the back.
+ if(x>23.44&&x<28.16&&y> -19.79&&y< -17.64){
+  if(y<=-19.41||y> -18.01)return .24;
+  return y< -18.94?.446:y< -18.48?.643:.840
+ }
+ // West stands: both aisles and seat rows rise by at most one step.
+ // The bare concrete lip comes before each additional 6.3 cm seat pad.
  if(x> -132.48&&x< -120.68&&y> -96.1&&y<5.51){
   const d=Math.abs(y+44.74);
   if(x> -123.89&&x< -121.54&&d<17.66){
@@ -701,9 +709,9 @@ function surfaces19(x,y,old){
   if(x> -122.36)return;
   const aisle=Math.abs((5.13-y+5.65)%11.3-5.65)<.405;
   const k=(-x-123.16)/.78;
-  if(k<0)return aisle?.17:undefined;
+  if(k<0)return .17;
   if(y>5.13||y< -95.66)return;
-  return .17+.36*Math.floor(k)+(aisle?(k%1<.5?.16:.36):.423)
+  return .17+.36*Math.floor(k)+(aisle?(k%1<.5?.16:.36):k%1<.14?.36:.423)
  }
 }
 // Each guided walk follows the same sub-stepped move() as the joystick.
@@ -797,8 +805,74 @@ function guide19(points){
  hidePop();route9=points.slice();tilt=.11;camDist=3.28;updateGame();request()
 }
 
+
+// The legacy distance map was expanded around every ground obstruction,
+// including many surfaces only 50–52 cm above datum. Recheck the actual
+// body volume when a flat ground sample lies inside that margin. One cell
+// is 1/6 m wide and a vertical bit is 31.25 cm. Keep low curbs below the
+// body, but test every overlapping voxel of the circular footprint for
+// railings, closed windows, walls, planter foliage and concrete posts.
+function headroom39(x,y,z){
+ const u=x*6+1536,v=y*6+1536,r=1.89; // 31.5 cm, slightly over shoulder width/2
+ const blocked=(1<<(1+Math.floor((z+1.62)*3.2)))-4;
+ for(let b=Math.floor(v-r);b<=v+r;b++){
+  const dy=Math.max(0,b-v,v-b-1);
+  for(let a=Math.floor(u-r);a<=u+r;a++){
+   if(!(grid[a+b*N9]&blocked))continue;
+   const dx=Math.max(0,a-u,u-a-1);
+   if(dx*dx+dy*dy<r*r)return false
+  }
+ }
+ return true
+}
+function lexueBay39(x,y){
+ return x>=145.13&&x<165.62&&y>=11.46&&y<=25.5||
+  x>142.5&&x<=145.13&&y>=17.91&&y<=25.5||
+  x>=152.5&&x<=165.67&&y>=25.47&&y<=29.90
+}
+// Use the measured SS16 slab and tread heights. Always leave a gap in the
+// floor mask at the two enclosed offices and at the walls of the stairwell.
+function grade39(x,y,h){
+ if(h>=1.04)return;
+ let z;
+ if(x>=140.16&&x<=165.67&&y>=8.38&&y<=30.02){
+  if(x<=145.13&&y<11.385){
+   // Separate the real post from the adjacent steps. At the base of the
+   // stairs the first riser's voxel overlaps the landing on both sides.
+   if(x>144.30&&y>9.46&&y<10.47)return null;
+   if(y>=11.066)return; // stairs10 owns the divider and its two flights
+   return y<8.799?.137:y<9.14?.262:y<9.48?.388:.515
+  }else if(lexueBay39(x,y)){
+   if(y>=28.90)z=y>=29.565?.275:y>=29.235?.395:.515;
+   else if(y<11.79&&x>158.82)z=.42;
+   else z=.515
+  }else if(x>=144.26&&x<=158.82&&y>=10.56&&y<=11.47){
+   z=y>=11.12?.394:y>=10.77?.276:.11
+  }
+ }
+ // Include the 1/6 m cells touching the front slab edge. The legacy grid
+ // rounded the blocked cells outwards to whole cells on the approach.
+ if(x>=139.33&&x<140.16&&y>=11.67&&y<15.62)z=.515;
+ if(y>=49.0&&y<=52.93&&(x>=59.57&&x<=87.19||x>=113.81&&x<=133.85))z=.50;
+ // One low section of the diagonal curb behind the canteen's east stair
+ // separates two sections of pavement. Follow the cap, including its end.
+ if(x>=-33.2&&x<=-31.35&&y>=-164.49&&y<=-162.52){
+  const u=x-.4463*(y+162.14);
+  z=u>=-31.775&&u<=-31.369&&y>=-164.344-.4463*(x+32.353)?.465:.165
+ }
+ if(z!==undefined)return headroom39(x,y,z)?z:null
+}
+function lowGround39(x,y,h){
+ const i=ci(x,y),margin=nav[NL*9+i],z=Math.max(.047,nav[NL*8+i]/100);
+ if(margin>=31)return z;
+ if(h>=1.04)return null;
+ // A blocked floor cell is distinct from a walkable cell within the old
+ // safety margin. Never infer a floor inside a void or behind a gate.
+ if(margin===0)return null;
+ return headroom39(x,y,z)?z:null
+}
 function allowed9(x,y,old,planning=false,friendStep=false){
- if(dorm35&&x>=69&&x<=155&&y> -164&&y< -74){const v=dorm35.floor?.(x,y,old,planning);if(v!==undefined)return v}
+ if(dorm35&&x>=69&&x<=155&&y> -164&&y< -74){const v=dorm35.floor?.(x,y,old,planning,CampusPlaces.maxStep);if(v!==undefined)return v}
  if(typeof makeJianzi!=='undefined'&&x>=147&&x<=156.6&&y>=10.6&&y<=17.9){
   const open=makeJianzi.floor(x,y,old);if(open!==undefined)return open
  }
@@ -831,8 +905,10 @@ function allowed9(x,y,old,planning=false,friendStep=false){
   if(grade!==undefined)return grade
  }
  if(gym33&&x>=33&&x<=77&&y< -5&&y> -70){
-  const h=gym33.floor(x,y,old,planning);if(h!==undefined)return h
+  const h=gym33.floor(x,y,old,planning,CampusPlaces.maxStep);if(h!==undefined)return h
  }
+ const low=grade39(x,y,old);
+ if(low!==undefined)return low;
  const extra=surfaces19(x,y,old);
  if(extra!==undefined)return extra;
  if(old>4.25&&x<-134&&x> -166&&y<7.73){
@@ -854,14 +930,14 @@ function allowed9(x,y,old,planning=false,friendStep=false){
  }
  if(x>163.65&&x<185.5&&y>=10.58&&y<18.8){
   let z=stairGround(x,y,old);
-  if(x>=175.46&&y<13.94&&y>11.45||x>184.4&&y>=11.39||x>175.27&&y>17.035)return null;
+  if(x>=175.46&&y<13.94&&y>11.45||x>184.4&&y>=11.39||x>175.27&&y>17.154)return null;
   if(z===null)return null;
-  // The grid combines the inner handrail and the treads in a single cell.
-  // Use the actual rail spacing on the two flights, keep checking the walls
-  // and all landings against the campus grid.
+  // The old padded voxels combine landings with the adjoining flights.
+  // Use measured limits on the stairs and both landings.
   if(x>177.47&&x<182.33){
-   if(Math.min(Math.abs(y-14.486),Math.abs(y-16.588))>.409)return null
-  }else if(!clearBody(x,y,z))return null;
+   // Measured treads are 1.824 m wide. Leave 34 cm beside each rail.
+   if(Math.min(Math.abs(y-14.486),Math.abs(y-16.588))>.522)return null
+  }else if((x<175.46||y<13.98)&&!clearBody(x,y,z))return null;
   return z
  }
  if(old>2.8&&x>=134&&x<=163.65&&y>12.58&&y<15.59)return clearBody(x,y,old)?old:null;
@@ -872,9 +948,7 @@ function allowed9(x,y,old,planning=false,friendStep=false){
  if(x< -124.8&&x> -140.587&&y>10.94&&y<12.758||x< -139.42&&x> -140.58&&y>=7.551&&y<=11.708)return ground8(x,y);
  if(x> -31.025&&x< -29.41&&y<-150.14&&y> -161.54||x<= -31.025&&x> -33.52&&Math.abs(y+160.995)<.45)return ground8(x,y);
  if(x< -48.07&&x> -61.62&&Math.abs(y+153.5)<.862)return ground8(x,y);
- const i=ci(x,y);
- if(nav[NL*9+i]<31)return null;
- return Math.max(.047,nav[NL*8+i]/100)
+ return lowGround39(x,y,old)
 }
 function spawn9(x,y,old=.19){
  for(let r=0;r<17;r+=.15)for(let a=0;a<TAU;a+=.15/(r+.024)){
@@ -895,7 +969,9 @@ function travel(name,idx=-1){
  const pt=spots.find(p=>p[0]===name)||spots[0]; home=pt[0];walkStart8=idx>=0?idx:pt[5];
  route9=[];keys.clear();stick=[0,0];run=false;$('#run9').setAttribute('aria-pressed','false');$('#notice9').hidden=true;$('#say9').hidden=true;mode='walk';sel=-1;walkingTower=false;lookAt=0;speed=0;
  yaw=pt[4];tilt=.23;camDist=4.6;lens=22;
- walker=spawn9(pt[2],pt[3],name==='roman'?3.83:name==='fish'?.48:.17);
+ // Keep the original uniform portrait composition. The old obstacle
+ // margin nudged this shot 15 cm off the map pin, which is now walkable.
+ walker=name==='bear'?spawn9(109.33763,-31.44612,.17):spawn9(pt[2],pt[3],name==='roman'?3.83:name==='fish'?.48:.17);
  if(name==='lecture'||name==='gallery'||name==='class'){tilt=.092;camDist=3.65}
  if(name==='class'){walker=[100.5,65.24,1.174+eyeHeight];tilt=.125;camDist=4.45}
  if(name==='lift'){tilt=-.183;camDist=5.22}
@@ -955,7 +1031,7 @@ function move(dx,dy,airborne=false){
   for(const [u,v] of [[vx,vy],...(Math.abs(vx)>=Math.abs(vy)?[[vx,0],[0,vy]]:[[0,vy],[vx,0]])]){
    if(Math.abs(u)+Math.abs(v)<1e-9)continue;
    const z=allowed9(x+u,y+v,h-eyeHeight);
-   if(z!==null&&Math.abs(z-h+eyeHeight)<.262){walker=[x+u,y+v,z+eyeHeight];break}
+   if(CampusPlaces.canStep(h-eyeHeight,z)){walker=[x+u,y+v,z+eyeHeight];break}
   }
  }
  const d=hyp(walker[0]-old[0],walker[1]-old[1]);
@@ -2086,6 +2162,7 @@ function dynamics9(){
   try{player9();drawPair35()}finally{warm9=oldTint;sun9=oldSun}
  }else player9();
  lunch21.draw();jianzi33?.draw();
+ classmate39();
  if(!pairActive35())friendsDraw11();
  if(mode==='walk'&&!lunch21.active&&!jianzi33?.active&&!group11&&!trying33&&!pairActive35())evening35?.draw({
   camera:eye,player:walker,inside:inView9,person:lunch21.person,parasol:parasol12,
@@ -2294,7 +2371,7 @@ function animate9(now){
  updateNight34(dt,skipping34);
  if(encounter35){
   const can=mode==='walk'&&walker&&!document.hidden&&!skipping34&&!photoMode&&!school.menu&&!profile33.visible&&!lunch21.active&&!jianzi33.active&&active11<0&&pop9.hidden&&!ride26&&!reunion14.locked()&&!route9.length&&!lookAt&&proof18.open===false;
-  encounter35.step(can?[walker[0],walker[1],walker[2]-eyeHeight]:null,school.minute,dt,!!can)
+  encounter35.step(can?[walker[0],walker[1],walker[2]-eyeHeight]:null,school.minute,dt,!!can,skipping34)
  }
  const live=school.to!==null||mode==='walk'||[4,35,38,42,44,58,120,121,123,124,140,141].includes(sel)||weatherLive12();
  if(!school.menu&&!document.hidden&&(!photoMode||tray18.hidden)&&(live||trip13||armTime>gameTime)){
@@ -2438,7 +2515,13 @@ window.addEventListener('keydown',e=>{
 
 $('#leave9').onclick=()=>{let s=spots.find(p=>p[0]===atSpot);go(s?s[5]:walkStart8)};
 $('#run9').onclick=()=>{$('#run9').setAttribute('aria-pressed',String(run=!run));cv.focus()};
-function wave9(){if(first20())indicate9('向身边的同学挥了挥手。');
+function greet39(){
+ if(!encounter35?.near||!encounter35.greet())return false;
+ const a=encounter35.actor;
+ armTime=gameTime+1.65;heading=Math.atan2(walker[0]-a.x,a.y-walker[1]);
+ updateGame();request();return true
+}
+function wave9(){if(greet39())return;if(first20())indicate9('向身边的同学挥了挥手。');
  armTime=gameTime+2.45;heading=yaw+pi;pose9=true;setTimeout(()=>{pose9=false},2400);
  if(atSpot==='court')stamp9('court');tone9(610,.14);request()
 }
@@ -2480,11 +2563,11 @@ function updateGame(){
  choice19=stepChoice19(x,y,z-eyeHeight);
  if(choice19)label=choice19.label;
  if(z>5.01&&x>78&&x<127&&y>68&&y<90.6)place='roman';
- if(x>147.33&&x<168.61&&y>=49&&y<49.56&&z>4){
+ if(x>147.33&&x<168.61&&y>=48.952&&y<49.647&&z>4){
   label='恒学楼 · '+(1+Math.round((z-eyeHeight-.359)/3.9))+' 楼'
  }
  if(typeof lunch21!=='undefined'&&lunch21.classOn&&x>=152.69&&x<=162.11&&y>=15.17&&y<27.52&&z>5.2&&z<6.1){place='stairs';label='乐学楼 · 二楼教室'}
- if(x>=147&&x<=156.6&&y>=11.45&&y<=17.9&&z-eyeHeight<1){place='staff';label='乐学楼 · 架空层'}
+ if(lexueBay39(x,y)&&z-eyeHeight<1){place='staff';label='乐学楼 · 架空层'}
  if($('#location9').textContent!==label)$('#location9').textContent=label;
  atSpot=place;
  let entry=Math.min(Math.abs(x-88.947),Math.abs(x-112.053))<1.01&&y>39&&y<53.95&&z<3.44;
@@ -2494,12 +2577,12 @@ function updateGame(){
  const dance34=gym33?.rehearsal&&x>=64.08&&x<=66.25&&y>=-44.64&&y< -30.08&&Math.abs(z-eyeHeight-4.78)<.18;
  if(!dance34)watching34=false;
  const dormAction=dorm35?.action?.(x,y,z-eyeHeight);
- let kind=route9.length?'stop':dormAction?'door35':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
+ let kind=route9.length?'stop':encounter35?.near?'hello39':dormAction?'door35':watching34?'back34':dance34&&(x>65.24||Math.abs(y+32.94)>1.55||gym33.swing>.55)?'dance34':lookAt?'detail':jianzi33?.near?'kick33':gym33?.pushZone(x,y,z-eyeHeight)&&gym33.swing<.56?'gymPush':gym33?.doorZone(x,y,z-eyeHeight)&&gym33.gap<.4?'gymOpen':atSteps||atTurn?'upgym':inGym&&centerWay&&y> -55.75?'hoops':inGym&&atHoops?'return':choice19?.up?'climb':choice19?.down?'descend':entry?'enter':place==='class'?'project':place==='gallery'&&Math.abs(x-144)<.85&&y>65.8&&y<96.37?'along':!keeper34?.away34&&near9(...gardener)<8.7?(wx12.snow>=1/3&&!wx12.sculpture.mass&&env.weather!==2?'makeBear12':hoseRest12()?'rest12':'uncle'):near9(-19.4,73.2)<11.25||near9(162.68,40.51)<13?'feed':near9(14.24,12.21)<12?liftAction13():place==='flower'?'flower':place==='court'?'wave':'cam';
  const second=!!(choice19?.down&&(kind==='climb'||kind==='upgym'));
  if($('#down19').hidden===second)$('#down19').hidden=!second;
  if(kind!==actType||kind==='door35'&&$('#act9 strong').textContent!==dormAction||kind==='climb'&&$('#act9 strong').textContent!==choice19.verb){
   $('#act9').toggleAttribute?.('data-kick',kind==='kick33');
-  $('#act9 strong').textContent=({door35:dormAction,dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
+  $('#act9 strong').textContent=({hello39:'打招呼',door35:dormAction,dance34:'观看街舞排练',back34:'退出观看',kick33:'踢毽子',gymPush:'推开二楼门',gymOpen:'打开玻璃门',detail:lookAt===1?'看校徽':'看全身',climb:choice19?.verb,descend:'下楼',upgym:'进羽毛球馆',hoops:'去篮球场',return:'回二楼门口',stop:'停下',enter:'走进教室',along:'走过连廊',project:projection9?'关闭投影':'打开投影',makeBear12:'和爷爷堆雪人',rest12:'和爷爷聊聊天',uncle:'帮爷爷浇水',feed:'喂锦鲤',flower:'花下拍照',lift:'电梯选层',send13:'送电梯到五楼',ascending13:'正在上行 · 前往五楼',descending13:'正在下行 · 前往一楼',cam:'拍张照片',wave:'向球场挥手'})[kind];actType=kind
  }
  if(route9.length&&route9.info20){
   let u=x,v=y,h=z-eyeHeight,d=0;for(const [a,b,c=h] of route9){d+=hyp(u-a,v-b,h-c);u=a;v=b;h=c}
@@ -2532,6 +2615,7 @@ function feed9(x,y,manual=false){
 function action9(){
  if(mode!=='walk')return;
  hidePop();
+ if(actType==='hello39'){greet39();return}
  if(actType==='stop'){route9=[];updateGame()}
  else if(actType==='door35'){
   const text=dorm35.use(walker[0],walker[1],walker[2]-eyeHeight);
@@ -2707,6 +2791,28 @@ function pairCamera35(){
  if(photoBlocked22){photoBlocked22=false;shutter18.disabled=false;$('#photoNote18').hidden=true}
  eye=view.eye;wallDist=view.distance;fac=view.fac
 }
+// Draw in the same depth-tested world pass as other evening walkers.
+// If the mesh was culled or could not fit, it cannot start an encounter.
+function classmate39(){
+ if(!encounter35)return;
+ // Keep the same walker in view behind the dialogue, even after a
+ // resize. A frozen frame must not count as more time walking together.
+ const paused=encounter35.open||social35?.visible;
+ const actor=encounter35.actor,was=encounter35.near;
+ let seen=false;
+ if(actor&&mode==='walk'&&!lunch21.active&&!jianzi33?.active&&!group11&&!trying33&&!pairActive35()&&
+    typeof CampusCrush!=='undefined'&&inView9(actor.x,actor.y,actor.z+.85,1.1)){
+  const before=offset9;
+  CampusCrush.draw({actor,time:gameTime,put:put9,inside:inView9,shadow:contact22,
+   light:c=>lightColor9(c).map((v,i)=>mix(v,c[i]*[.88,.865,.89][i],.64*night9)),
+   camera:eye,space:stream9.length-offset9,table:partTable,data:partsData});
+  seen=offset9>before&&CampusEncounter35.visible(actor,[walker[0],walker[1],walker[2]-eyeHeight],eye,aView,iw,ih,occupied)
+ }
+ if(paused)return;
+ encounter35.observe(seen);
+ if(was!==encounter35.near&&mode==='walk'&&!photoMode&&!lunch21.active&&!jianzi33?.active)updateGame()
+}
+
 function drawPair35(){
  if(!pairActive35()||!pairPhoto35.actor)return;
  const before=offset9;
@@ -5266,6 +5372,7 @@ social35=makeSocial35({
  }
 });
 encounter35=CampusEncounter35.create({
+ ground:allowed9,
  read:getSocial35,pause:pauseMeet35,resume:resumeMeet35,sound:()=>voice9,meet:()=>social35.meet()
 });
 begin();

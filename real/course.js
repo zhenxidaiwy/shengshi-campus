@@ -123,6 +123,7 @@ const LunchCourse=(()=>{
  // Shoulder-to-shoulder clearance in metres. The original navigation grid
  // continues to own walls, closed doors, stairs and walkable floor heights.
  function crowd(racers,allowed){
+  const {canStep}=typeof module!=='undefined'&&module.exports?require('./places.js'):CampusPlaces;
   const width=.48,square=width*width;
   function blocks(a,p,b){
    const x=p[0]-b[0],y=p[1]-b[1],d=x*x+y*y;
@@ -175,7 +176,7 @@ const LunchCourse=(()=>{
     if(racers.some(q=>q.stage==='run'&&Math.abs(q.h-from[2])<1.5&&blocks(from,next,q.p)))return [0,0];
     if(allowed){
      const z=allowed(...next,from[2]);
-     if(z==null||Math.abs(z-from[2])>=.262)return [0,0]
+     if(!canStep(from[2],z))return [0,0]
     }
    }
    return [vx,vy]

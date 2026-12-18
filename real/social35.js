@@ -190,7 +190,7 @@ const makeSocial35=(()=>{
  }
  const btn=(action,caption,kind='',glyph='')=>'<button type="button" class="'+kind+'" data-action="'+action+'">'+caption+(glyph?icon(glyph):'')+'</button>';
  const exit=(back=false)=>'<button type="button" class="s35close" data-action="close" aria-label="'+(back?'收起手机':'关闭')+'">'+icon(back?'back':'close')+'</button>';
- const hint='22:00 到 22:30 去操场散步，可能会遇见新同学。';
+ const hint='22:00 至 22:30，到跑道上看看。走近同学打个招呼，或并肩走一会儿。';
  function make(g){
   const modal=document.createElement('dialog');
   modal.id='social35';modal.setAttribute('aria-label','校园相遇');
@@ -288,10 +288,10 @@ const makeSocial35=(()=>{
    if(page==='meet')return false;
    const name=names[s.gender],first=!s.met;
    if(first){s.met=true;s.bond+=8;g.save(s)}
-   const intro=s.gender==='boy'?'你好，我叫林夏。你也在散步呀？我刚把数学竞赛的最后一道题想通了，出来透透气。':'同学你好，我叫周屿。刚给同桌讲完一道物理题，想出来走走。谢谢你停下来听我说话。';
-   const text=s.added?(s.couple?'见到你真好。要不要慢慢走一圈？如果你想自己待会儿，我也不打扰。':'又见面啦。上次说的那几道题，我把解法整理好了。明天一起去图书馆吗？'):
+   const intro=s.gender==='boy'?'我叫林夏。刚才风把我的头发吹乱了，发夹差点都跑了。你也常来这儿散步吗？':'我叫周屿。我本来只想走一圈，结果走到这儿又不想回去了。';
+   const text=s.added?(s.couple?'见到你真好。要不要慢慢走一圈？如果你想自己待会儿，我也不打扰。':'又见面啦。我正要再走一圈。一起吗？'):
     (first?intro:'又见面了，木棉仔。')+'方便加个微信吗？不方便也没关系。';
-   const desc=(s.gender==='boy'?'木棉发夹':'运动腕带')+'　·　'+(first?'初次相遇　亲密度 +8':'亲密度 '+s.bond);
+   const desc=(s.gender==='boy'?'木棉发夹':'操场散步')+'　·　'+(first?'初次相遇　亲密度 +8':'亲密度 '+s.bond);
    return open('meet','操场相遇 · '+name,'<div class="s35dialogue"><div class="s35speaker">'+avatar(s.gender)+'<div><h2>'+name+'</h2><small>'+desc+'</small></div>'+exit()+'</div><p>'+text+'</p><div class="s35actions">'+
     (s.added?btn('phone','打开微信','s35main')+btn('close','下次见'):btn('add','加微信','s35main')+btn('close','下次再说'))+'</div></div>')
   }

@@ -67,7 +67,7 @@ const CampusGym=(()=>{
   // Inset the circle by its apothem correction as well as the body radius.
   return u>21.8&&(x-wingX)**2+(u-wingY)**2<=(radius-.032-r)**2
  }
- function floor(x,y,h,plan=false){
+ function floor(x,y,h,plan=false,limit=.48){
   if(x<33||x>72||y< -67.1||y> -7.7)return;
   if(x>61.3&&x<66.85&&Math.abs(y-cy)<3.8&&h<1.2){
    const d=Math.abs(y-cy);
@@ -94,7 +94,7 @@ const CampusGym=(()=>{
   if(y>=start&&y<turn-.36&&x>=west+.35&&x<=east-.35){
    if(y<mid+.35&&x>m1-.35&&x<m2+.35)return null;
    const z=step(y,x<m2);
-   return Math.abs(h-z)<.262?z:null
+   return Math.abs(h-z)<=limit+1e-6?z:null
   }
   if(h>.57)return null;
   if(x>=inner-.452&&x<=62.38&&y>=-43.5&&y<=-19.61){
